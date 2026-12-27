@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aether affinity reading</title>
-<meta name="claude:search" content="A personality quiz for players in the fantasy world of Aeterno. Answer twelve story questions drawn from a larger pool, and receive an Aether element, a tarot-style reading, two secondary elements and an animated color diagram showing your affinities and your pull between Order and Chaos. Soft charcoal look with drifting colored light. Also known as an element test, character creation quiz or affinity test.">
+<meta name="claude:search" content="A personality quiz for players in the fantasy world of Aeterno. Answer fifteen story questions drawn from a larger pool, and receive an Aether element, a tarot-style reading, its game abilities, two secondary elements and an animated color diagram showing your affinities and your pull between Order and Chaos. Soft charcoal look with drifting colored light. Also known as an element test, character creation quiz or affinity test.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Goudy+Bookletter+1911&display=swap">
 <style>
 /* One dark theme: soft charcoal, lit by the colors of the diagram. --a and --b follow the reader's leanings. */
@@ -56,8 +56,8 @@ svg,img{display:block;width:100%;height:auto}.small{font-size:16px}
 <section id="intro" class="band"><div class="in">
   <div class="txt rise">
     <h1 id="t-intro" tabindex="-1">Which Aether answers you?</h1>
-    <p>Everyone in Aeterno leans toward one element of the Aether. Twelve questions will find yours, and the elements that stand close behind it.</p>
-    <p>There are no right answers. Reply as your character would, or as yourself if you have not made one yet. It takes about five minutes, and the questions change each time.</p>
+    <p>Everyone in Aeterno leans toward one element of the Aether. Fifteen questions will find yours, and the elements that stand close behind it.</p>
+    <p>There are no right answers. Reply as your character would, or as yourself if you have not made one yet. It takes about six minutes, and the questions change each time.</p>
     <div class="field"><label for="who">Character name (optional)</label><input id="who" maxlength="60" autocomplete="off"></div>
     <button class="main" id="start">Begin the reading</button>
   </div>
@@ -85,7 +85,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:22px}
 </style>
 <section id="quiz" class="band" hidden><div class="in">
   <div class="prog"><span id="count"></span><span id="stage"></span></div>
-  <div class="track" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="12" id="bar"><i></i></div>
+  <div class="track" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="15" id="bar"><i></i></div>
   <form id="form">
     <fieldset><legend><h2 id="t-quiz" tabindex="-1"></h2></legend><p id="hint">Pick the answer closest to yours. It does not have to fit perfectly.</p><div id="opts"></div></fieldset>
     <details id="own" open><summary>Or say it in your own words (optional)</summary>
@@ -124,11 +124,13 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:22px}
 .row u{display:block;height:14px;border-radius:7px;background:#403e47;overflow:hidden}.row u i{display:block;height:100%;border-radius:7px;transform-origin:left;animation:grow 1s both cubic-bezier(.2,.8,.2,1)}
 .row.on{font-weight:700}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+#powers .small{color:var(--soft)}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 12px}
+.cards div{background:var(--card);border:1.5px solid var(--a);border-radius:10px;padding:20px;display:grid;gap:6px;align-content:start}.cards b{color:var(--a)}
 #omen{border:2px solid var(--b);border-radius:10px;padding:22px;margin-top:36px;display:grid;gap:10px;background:var(--card)}
 #words dt{font-weight:700;margin-top:16px}#words dd{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 #all article{padding:18px 0;border-top:1px solid var(--line)}#all p{margin-top:6px}#all .small{color:var(--soft)}
 .gap{margin-top:clamp(36px,5vw,56px)}
-@media(max-width:680px){#res .top,#res .two,.rows{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){#res .top,#res .two,.rows,.cards{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="res" hidden>
   <div class="band"><div class="in top">
@@ -143,7 +145,8 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:22px}
     <figure><svg id="map" viewBox="146 158 1438 1250" role="img"></svg><figcaption id="cap"></figcaption></figure>
   </div></div>
   <div class="band panel"><div class="in">
-    <div class="two">
+    <div id="powers"><h2>What your affinity gives you</h2><div class="cards" id="cards"></div><p class="small">Ask your DM to add these to your character.</p></div>
+    <div class="two gap">
       <div><h2>Elements close to you</h2><div class="sec" id="subs"></div></div>
       <div><h2>Your pull between Order and Chaos</h2>
         <div class="pull" id="pull" role="img"><i></i></div>
@@ -185,6 +188,21 @@ nox:{n:'Nox',g:'#a793d3',t:'the Unseen Hand',m:'darkness',side:-.65,c:'#0b0b0d',
 pir:{n:'Pir',g:'#e2624f',t:'the Hungry Flame',m:'fire and heat',side:-.8,c:'#ad352d',tr:'Passionate, bold, impulsive',area:'520,583 750,583 636,783',at:[636,705],sub:'It heats you. You put your whole heart behind what you do.',r:'You do nothing by halves. You love loudly, fight gladly, and speak the thought before you finish having it. You favor bold colors, grand entrances, and stories that improve with each telling. Cold hearts warm beside you, and bridges burn behind you. Your fire can light the way or leave only ash. Both will feel the same at first.'},
 non:{n:'Non',g:'#8a97e6',t:'the Empty Star',m:'anti-matter and the void',side:-1,c:'#050713',tr:'Detached, nihilistic, liberated',area:'1216,1386 514,1386 866,1184',at:[866,1255],sub:'It frees you. You can step back when others cannot.',r:'You have looked into the void and found it restful. Titles, gold, and glory slide off you, for you know how every story ends. You favor simplicity, silence, and unsettling honesty. Nothing holds you, so nothing can be used against you. But if nothing matters, you are free to choose what does. Choose something.'}};
 const K=Object.keys(E);
+// What each affinity grants. always: [name, kind, text]. perk: [name, text], once per Long Rest.
+// Keep in step with scripts/aether-affinity.js in the Grimmhaus Automations module.
+const AB={
+adamas:{always:['Mending','Cantrip','Repair a single break or tear in an object, such as a snapped chain or a torn cloak.'],perk:['Unbroken','When you would be moved against your will or knocked Prone, you can take a Reaction to stay where you are and on your feet.']},
+kryos:{always:['Frost Touch','Minor magic','As a Magic action, touch something to chill an object, cover a small surface in harmless frost, or freeze up to one gallon of water. It cannot affect a creature or anything a creature is wearing or carrying.'],perk:['Cold Read','After watching a creature for at least 1 minute, you have Advantage on one Insight check you make about it.']},
+lumen:{always:['Light','Cantrip','Touch an object to make it shine like a torch.'],perk:['Plain Truth','You have Advantage on one Persuasion check, as long as everything you say is true.']},
+tempus:{always:['Thaumaturgy','Cantrip','Create a small wonder, such as a booming voice, a rumble of thunder or a flickering flame.'],perk:['First Strike','When you roll Initiative, you can roll 1d4 and add it to the total.']},
+est:{always:['Prestidigitation','Cantrip','Perform a small trick, such as cleaning an object, warming a meal or making a trinket.'],perk:['Quick Craft','Spend 1 minute making a simple nonmagical object worth no more than 1 GP. It crumbles to dust after 1 hour.']},
+gaea:{always:['Druidcraft','Cantrip','Call on nature in a small way, such as making a flower bloom or sensing tomorrow\u2019s weather.'],perk:['Shared Table','When an ally spends a Hit Point Die during a Short Rest with you, that ally regains extra Hit Points equal to your Proficiency Bonus.']},
+hydor:{always:['Shape Water','Cantrip','Move, color, freeze or shape a small amount of water.'],perk:['Past the Horizon','You have Advantage on one ability check made to find a route, a treasure, or a hidden truth.']},
+interitus:{always:['Spare the Dying','Cantrip','Stop a dying creature from slipping away.'],perk:['Last Echo','As a Magic action, touch a creature that has been dead for less than 24 hours and feel its final emotion. You learn nothing about how it died or who was responsible.']},
+aer:{always:['Mage Hand','Cantrip','Call up a floating hand, seen as a swirl of wind, that can carry and move light objects.'],perk:['Light Step','When you fall, you can take a Reaction to treat the fall as 30 feet shorter.']},
+nox:{always:['Minor Illusion','Cantrip','Create a sound or a small still image that is not really there.'],perk:['Unseen','While you are in Dim Light or Darkness, you have Advantage on one Stealth check.']},
+pir:{always:['Control Flames','Cantrip','Grow, shrink, snuff out or reshape a small nonmagical fire.'],perk:['Fearless Heart','You have Advantage on one saving throw you make to avoid or end the Frightened condition.']},
+non:{always:['Small Void','Minor magic','As a Magic action, make one small nonmagical thing within 10 feet vanish: a flame no bigger than a torch, a smell, a stain, or the sound of one object for 1 minute. It cannot affect creatures, speech, spellcasting, your own armor or footsteps, or anything someone else is wearing or carrying.'],perk:['Unattached','You have Advantage on one saving throw you make to avoid or end the Charmed condition.']}};
 const RARE={aether:['Aether, the Perfect Chord','Every card in the deck has turned to face you. You sense a pattern beneath all things, and where you walk, quarrels quiet and scattered pieces find their place. You carry a calm that seems older than you are. Great powers will call you chosen. Remember that a perfect song has no room for a voice that wishes to sing something else.'],
 malicor:['Malicor, the Card That Burns','The reader falls silent and reaches to take the card back. Something in you is always hungry, and it has begun to learn your voice. Things fray near you: cloth, tempers, promises. You hide the stain and keep your friends at arm\u2019s length, or pull them far too close. You are not yet what it wants you to be. Hold on to the word \u201cyet.\u201d']};
 
@@ -334,7 +352,99 @@ const Q=[
  ['Nothing. I do not need to leave a mark.','non aer nox'],
  ['A better start for whoever comes after me.','interitus gaea hydor'],
  ['A story that makes other people brave.','lumen pir est'],
- ['One important moment when I made the difference.','tempus kryos adamas']]]];
+ ['One important moment when I made the difference.','tempus kryos adamas']]],
+// ---- Six-answer questions. First element listed gets 3 points, the second gets 2.
+// These come in groups of two. Within a group each element comes first exactly once.
+// group A
+['What do your friends rely on you for?',[
+ ['Staying calm and steady when things go wrong.','adamas kryos'],
+ ['Saying what everyone else is afraid to say.','lumen pir'],
+ ['Looking after them when they are hurting.','gaea interitus'],
+ ['Reminding them not to take life so seriously.','aer non'],
+ ['Noticing trouble before it arrives.','nox tempus'],
+ ['Finding new places and ideas to explore.','hydor est']]],
+['How do you handle a problem you have never seen before?',[
+ ['Watch it quietly until I understand it.','kryos nox'],
+ ['Make a decision and get everyone moving.','tempus lumen'],
+ ['Take it apart and experiment.','est hydor'],
+ ['Accept that things have changed, and help others adjust.','interitus gaea'],
+ ['Jump straight in and see what happens.','pir aer'],
+ ['Ignore it until it proves that it matters.','non adamas']]],
+// group B
+['You learn a secret that you were not meant to know. What do you do with it?',[
+ ['Lock it away and tell nobody.','kryos adamas'],
+ ['Bring it into the open, if people deserve to know.','lumen tempus'],
+ ['Work out what caused it, so that I can put it right.','est interitus'],
+ ['Follow it. It might lead to something bigger.','hydor aer'],
+ ['Keep it to myself. It could be useful later.','nox non'],
+ ['Go straight to the person it could hurt, and warn them.','pir gaea']]],
+['What kind of home would you build?',[
+ ['A strong stone house that will last for generations.','adamas est'],
+ ['A watchtower where I can see everything coming.','tempus kryos'],
+ ['A warm, noisy house with room for everyone.','gaea pir'],
+ ['An old ruin by the water that I bring back to life.','interitus hydor'],
+ ['Somewhere high up, with big windows and open sky.','aer lumen'],
+ ['A quiet place that nobody else knows about.','non nox']]],
+// group C
+['You find a magic item, and nobody knows what it does. What do you do?',[
+ ['Try it out in a fight, when it counts.','tempus pir'],
+ ['Study it carefully and write down what I learn.','est kryos'],
+ ['Travel to find out where it came from.','hydor aer'],
+ ['Find out who owned it, and what became of them.','interitus nox'],
+ ['Leave it alone. I do not need it.','non adamas'],
+ ['Take it to someone who could do some good with it.','lumen gaea']]],
+['Which of these makes you the angriest?',[
+ ['People who break their word.','adamas tempus'],
+ ['Carelessness, and mistakes that could have been avoided.','kryos est'],
+ ['People who are cruel to those weaker than them.','gaea hydor'],
+ ['Being told what to do.','aer non'],
+ ['People who pry into my past.','nox interitus'],
+ ['Cowards who stand by and do nothing.','pir lumen']]],
+// group D
+['Your party wins a great treasure. What do you do with your share?',[
+ ['Save it to protect my home and family.','adamas gaea'],
+ ['Buy the best equipment for the next fight.','tempus est'],
+ ['Pay for an expedition to follow a secret map.','hydor nox'],
+ ['Give most of it away and keep traveling.','aer non'],
+ ['Throw a party that nobody will ever forget.','pir lumen'],
+ ['Settle old debts and honor the dead.','interitus kryos']]],
+['When you are upset, what helps the most?',[
+ ['Quiet, and time to think.','kryos tempus'],
+ ['Someone being honest with me, even if it is hard to hear.','lumen adamas'],
+ ['Something to do. I need to keep busy.','est pir'],
+ ['Someone who will sit with me and listen.','gaea hydor'],
+ ['A joke and a change of subject.','nox aer'],
+ ['Nothing. It will pass, because everything does.','non interitus']]],
+// group E
+['It is a long, dull journey. How do you pass the time?',[
+ ['Watching the road and the people around me.','kryos nox'],
+ ['Fixing my gear and getting ready for what comes next.','est tempus'],
+ ['Making sure everyone is fed, warm and keeping up.','gaea adamas'],
+ ['Wandering off to explore things along the way.','aer hydor'],
+ ['Telling stories about the heroes who came before us.','lumen interitus'],
+ ['Starting a contest. Anything is better than being bored.','pir non']]],
+['What would make you leave a group of adventurers?',[
+ ['They broke a promise that mattered.','adamas lumen'],
+ ['Nobody would stick to a plan.','tempus est'],
+ ['There was nothing left to discover together.','hydor aer'],
+ ['Our work was done, and it was time to say goodbye.','interitus gaea'],
+ ['I found out that they were lying to me.','nox pir'],
+ ['I would not need a reason. I would just go.','non kryos']]],
+// group F
+['The world ends in one hour. How do you spend it?',[
+ ['Standing guard until the very last minute.','adamas tempus'],
+ ['Sitting quietly and watching the sky.','kryos non'],
+ ['Working on a way to stop it.','est lumen'],
+ ['Saying goodbye to everyone I love.','interitus gaea'],
+ ['Going somewhere I have never been.','aer hydor'],
+ ['Finally telling someone how I really feel.','pir nox']]],
+['A rival wins a prize that you wanted. How do you feel?',[
+ ['Disappointed. I wanted people to see what I can do.','lumen pir'],
+ ['Focused. I already know what I will do differently.','tempus est'],
+ ['Happy for them, if they earned it.','gaea interitus'],
+ ['Curious. There is always another prize out there.','hydor aer'],
+ ['Suspicious. I want to know how they did it.','nox kryos'],
+ ['Fine. It was only a prize.','non adamas']]]];
 // The last three questions are drawn from whichever elements are still closest. Each has two versions.
 const F=[{k:4,p:3,v:[
 {q:'Which promise would you make to a friend?',a:{adamas:'I will always be here when you need me.',kryos:'I will be patient, and I will never forget what you did for me.',lumen:'I will always tell you the truth.',tempus:'I will act the moment you need me.',est:'I will help you build a better life.',gaea:'I will make sure you are safe and cared for.',hydor:'I will share every treasure and truth that I find with you.',interitus:'I will stay with you until the very end.',aer:'I will take you on an adventure.',nox:'I will keep your secrets.',pir:'I will fight for you with everything I have.',non:'I will never ask you for anything in return.'}},
@@ -345,44 +455,52 @@ const F=[{k:4,p:3,v:[
 {k:2,p:4,v:[
 {q:'You can hang one painting in your room. Which do you choose?',a:{adamas:'A stone tower standing strong in a flood.',kryos:'A still, frozen lake under a winter sky.',lumen:'A sunrise breaking over a great city.',tempus:'A bolt of lightning striking a mountain.',est:'A busy workshop full of half-finished inventions.',gaea:'A village sheltered under a giant tree.',hydor:'A ship sailing toward the Horizon.',interitus:'A fallen tree with new plants growing from it.',aer:'A bird flying high above the clouds.',nox:'A masked figure in the moonlight.',pir:'Dancers around a roaring bonfire.',non:'An empty night sky.'}},
 {q:'Two roads lead out of town. Which one do you take?',a:{adamas:'An old stone road that has lasted a thousand years.',kryos:'A quiet mountain pass covered in snow.',lumen:'A sunny road along the hilltops, where everyone can see me.',tempus:'A straight, fast road with a storm coming.',est:'An unfinished road that I could help build.',gaea:'A country lane past farms and friendly houses.',hydor:'A river road that leads to the sea and the Horizon beyond.',interitus:'A path through an old graveyard full of wildflowers.',aer:'A windy cliff path with a view of everything.',nox:'A hidden path that is not on any map.',pir:'A road lit by bonfires, leading to a festival.',non:'An empty road with nobody else on it.'}}]}];
-const N=12, MAX=28, G=Q.length/3;
+const BROAD=27, G=BROAD/3, H=(Q.length-BROAD)/2; // question groups with four and with six answers
 const PLAIN={q:[0,1,2,3,4,5,6,7,8],f:[0,0,0],p:Array(9).fill('0123')};
 
-let ans=[], notes={}, at=-1, name='', set=PLAIN, seen=[];
+let ans=[], notes={}, at=-1, name='', set=PLAIN, seen=[], seen6=[];
+// Saved quizzes keep their own length: older ones had nine story questions, new ones have twelve.
+const story=()=>set.q.length, total=()=>story()+3;
+const pts=(q,j)=>j?(Q[q][1].length==6?2:1.5):3;
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-// A new quiz: three groups, none from the last quiz, with questions and answers in a new order.
+// A new quiz: two groups of four-answer questions, then three groups of six-answer ones, none from the last quiz.
+// Questions and answers come in a new order each time.
 function deal(){
-  const g=mix([...Array(G).keys()].filter(i=>!seen.includes(i))).slice(0,3); seen=g;
-  return {q:mix(g.flatMap(i=>[i*3,i*3+1,i*3+2])),f:[0,1,2].map(()=>Math.random()*2|0),p:Array.from({length:9},()=>mix('0123').join(''))};
+  const draw=(n,not,k)=>mix([...Array(n).keys()].filter(i=>!not.includes(i))).slice(0,k), g=draw(G,seen,2), h=draw(H,seen6,3); seen=g; seen6=h;
+  const q=[...mix(g.flatMap(i=>[i*3,i*3+1,i*3+2])),...mix(h.flatMap(i=>[BROAD+i*2,BROAD+i*2+1]))];
+  return {q,f:[0,1,2].map(()=>Math.random()*2|0),p:q.map(i=>mix([...Q[i][1].keys()]).join(''))};
 }
 function tally(a,st=set){
   const s=Object.fromEntries(K.map(k=>[k,0])); let win=null;
   const rank=()=>[...K].sort((x,y)=>s[y]-s[x]||tie(a,x)-tie(a,y)), cards=[];
-  for(let i=0;i<N;i++){
-    if(i<9){ if(a[i]==null)break; Q[st.q[i]][1][a[i]][1].split(' ').forEach((k,j)=>s[k]+=j?1.5:3) }
-    else { const f=F[i-9], c=rank().slice(0,f.k).sort((x,y)=>tie(a,x)-tie(a,y)); cards[i]=c;
+  const n=st.q.length;
+  for(let i=0;i<n+3;i++){
+    if(i<n){ if(a[i]==null)break; Q[st.q[i]][1][a[i]][1].split(' ').forEach((k,j)=>s[k]+=pts(st.q[i],j)) }
+    else { const f=F[i-n], c=rank().slice(0,f.k).sort((x,y)=>tie(a,x)-tie(a,y)); cards[i]=c;
       if(a[i]==null)break; s[c[a[i]]]+=f.p;
-      if(i==11){win=c[a[i]];s[win]=Math.max(s[win],...K.filter(k=>k!=win).map(k=>s[k]+.5))} }
+      if(i==n+2){win=c[a[i]];s[win]=Math.max(s[win],...K.filter(k=>k!=win).map(k=>s[k]+.5))} }
   }
   const order=rank(); if(win){order.splice(order.indexOf(win),1);order.unshift(win)}
   let w=0,p=0; K.forEach(k=>{const q=s[k]**2;w+=q;p+=q*E[k].side});
-  return {s,order,win,cards,pull:w?p/w:0};
+  // The most points an element could have earned in this quiz.
+  const max=Object.fromEntries(K.map(k=>[k,st.q.reduce((m,q)=>{const o=Q[q][1].find(x=>x[1].split(' ').includes(k))[1].split(' ');return m+pts(q,o.indexOf(k))},0)+10]));
+  return {s,order,win,cards,max,pull:w?p/w:0};
 }
 // Ties resolve by the answers given, not by a fixed order.
-function tie(a,k){const n=K.indexOf(k);let h=n*31+7;a.slice(0,9).forEach((v,i)=>h=(h*17+v*(i+3)+n*5)%997);return h}
+function tie(a,k){const n=K.indexOf(k);let h=n*31+7;a.slice(0,12).forEach((v,i)=>h=(h*17+v*(i+3)+n*5)%997);return h}
 window.affinity={tally,deal,Q,F,K};
 
-const state=()=>({ans,notes,at,name,set,seen});
+const state=()=>({ans,notes,at,name,set,seen,seen6});
 function save(){try{localStorage.setItem('aether-reading',JSON.stringify(state()))}catch{}}
 function show(id){for(const x of['intro','quiz','wait','res'])$(x).hidden=x!=id;scrollTo(0,0);$('t-'+id).focus({preventScroll:true})}
 function tint(o){const r=document.documentElement.style;r.setProperty('--a',E[o[0]].g);r.setProperty('--b',E[o[1]].g)}
-const title=i=>i<9?Q[set.q[i]][0]:F[i-9].v[set.f[i-9]].q;
+const title=i=>{const n=story();return i<n?Q[set.q[i]][0]:F[i-n].v[set.f[i-n]].q};
 function ask(){
-  const t=tally(ans.slice(0,at)), fin=at>=9;
-  const o=fin?t.cards[at].map((k,i)=>[i,F[at-9].v[set.f[at-9]].a[k]]):[...set.p[at]].map(i=>[+i,Q[set.q[at]][1][i][0]]);
+  const t=tally(ans.slice(0,at)), n=story(), N=total(), fin=at>=n;
+  const o=fin?t.cards[at].map((k,i)=>[i,F[at-n].v[set.f[at-n]].a[k]]):[...set.p[at]].map(i=>[+i,Q[set.q[at]][1][i][0]]);
   const h=$('t-quiz'); h.textContent=title(at); h.classList.remove('go'); void h.offsetWidth; h.classList.add('go');
-  $('count').textContent=`Question ${at+1} of ${N}`; $('stage').textContent=fin?'Narrowing your element':'Finding your leanings';
-  $('bar').setAttribute('aria-valuenow',at); $('bar').firstElementChild.style.clipPath=`inset(0 ${100-at/N*100}% 0 0)`;
+  $('count').textContent=`Question ${at+1} of ${N}`; $('stage').textContent=fin?'Choosing your element':Q[set.q[at]][1].length==6?'Narrowing it down':'Finding your leanings';
+  $('bar').setAttribute('aria-valuemax',N); $('bar').setAttribute('aria-valuenow',at); $('bar').firstElementChild.style.clipPath=`inset(0 ${100-at/N*100}% 0 0)`;
   $('opts').innerHTML=o.map(([v,x])=>`<label class="opt"><input type="radio" name="a" id="a${v}" value="${v}"${ans[at]===v?' checked':''}><span>${esc(x)}</span></label>`).join('');
   $('note').value=notes[at]||''; $('need').textContent=''; dis();
   $('next').textContent=at==N-1?'See my affinity':'Continue';
@@ -402,7 +520,7 @@ function reveal(){
 }
 function result(){
   timers.forEach(clearTimeout);
-  const r=tally(ans), k=r.win, e=E[k], subs=r.order.slice(1,3), pc=x=>Math.min(100,Math.round(r.s[x]/MAX*100)), near=Math.round((r.pull+1)*50);
+  const r=tally(ans), k=r.win, e=E[k], subs=r.order.slice(1,3), pc=x=>Math.min(100,Math.round(r.s[x]/r.max[x]*100)), near=Math.round((r.pull+1)*50);
   const who=name.trim(); tint(r.order);
   $('for').textContent=who?`The Aether that answers ${who}`:'The Aether that answers you';
   $('t-res').textContent=`${e.n}, ${e.t}`; $('traits').textContent=e.tr; $('read').textContent=e.r;
@@ -418,6 +536,8 @@ function result(){
   ${dot([866,cy],15,'#fff6e2')}${subs.map(x=>dot(E[x].at,9+pc(x)*.35,E[x].g)).join('')}${dot(P,16+pc(k)*.35,e.g)}`;
   $('map').setAttribute('aria-label',`Aether diagram. Your element is ${e.n}, at ${pc(k)} percent. Close to you are ${subs.map(x=>`${E[x].n} at ${pc(x)} percent`).join(' and ')}. You stand ${near} percent of the way toward Aether.`);
   $('cap').textContent=`The solid outline marks ${e.n}, your element. Dashed outlines mark ${E[subs[0]].n} and ${E[subs[1]].n}, and larger circles mean a stronger affinity. The small center point sits nearer Aether or Malicor depending on your pull.`;
+  const ab=AB[k];
+  $('cards').innerHTML=`<div><b>Always available</b><h3>${ab.always[0]}</h3><p>${ab.always[1]}. ${ab.always[2]}</p></div><div><b>Once per Long Rest</b><h3>${ab.perk[0]}</h3><p>${ab.perk[1]}</p></div>`;
   $('subs').innerHTML=subs.map(x=>`<div><h3 style="color:${E[x].g}">${E[x].n}, ${E[x].t}</h3><p>${E[x].sub}</p><p class="small">${E[x].tr}. Element of ${E[x].m}.</p></div>`).join('');
   $('pull').innerHTML=`<i style="left:${100-near}%"></i>`; $('pull').setAttribute('aria-label',`${near} percent toward Aether, ${100-near} percent toward Malicor`);
   const lean=near>=75?'You stand close to Aether. Structure, duty and purpose come naturally to you.':near>=56?'You lean toward Aether. You trust order, but you leave room for surprise.':near>=45?'You stand between the two. You can keep a rule or break one, and you know the cost of both.':near>=26?'You lean toward Malicor. You trust change and instinct more than rules.':'You stand close to Malicor. Freedom matters more to you than safety, and the dark has noticed.';
@@ -431,7 +551,7 @@ function result(){
   $('said').textContent='';
   last={r,k,e,subs,pc,near,rare,who,w};
   $('copytxt').onclick=async()=>{
-    const txt=[`${who?who+': ':''}${e.n}, ${e.t} (${pc(k)}%)`,e.tr,'',e.r,'',`Close to: ${subs.map(x=>`${E[x].n} (${pc(x)}%)`).join(', ')}`,`Pull: ${near}% Order, ${100-near}% Chaos`,...(rare?[`Rare card: ${RARE[rare][0]} (ask your DM)`]:[]),...(w.length?['','In my own words:',...w.map(i=>`${title(i)}\n${notes[i].trim()}`)]:[])].join('\n');
+    const txt=[`${who?who+': ':''}${e.n}, ${e.t} (${pc(k)}%)`,e.tr,'',e.r,'',`Always available: ${ab.always[0]} (${ab.always[1].toLowerCase()}). ${ab.always[2]}`,`Once per Long Rest: ${ab.perk[0]}. ${ab.perk[1]}`,'',`Close to: ${subs.map(x=>`${E[x].n} (${pc(x)}%)`).join(', ')}`,`Pull: ${near}% Order, ${100-near}% Chaos`,...(rare?[`Rare card: ${RARE[rare][0]} (ask your DM)`]:[]),...(w.length?['','In my own words:',...w.map(i=>`${title(i)}\n${notes[i].trim()}`)]:[])].join('\n');
     try{await navigator.clipboard.writeText(txt);$('said').textContent='Text copied. Paste it into a message to your DM.'}
     catch{$('said').textContent='Your browser blocked copying. Select the text on this page, or take a screenshot.'}
   };
@@ -476,7 +596,13 @@ function paint(x,H){
   y=Math.max(y,dy)+52;
   // Lower panel
   x.fillStyle='rgba(41,40,46,.88)';x.fillRect(0,y,W,H-y);x.fillStyle='#45424d';x.fillRect(0,y,W,2);
-  const top=y+=48, CW=504, RX=632;
+  y+=48; const CW=504, RX=632;
+  y=text('What your affinity gives you',L,y,W-2*L,`38px ${HEAD}`,46)+16;
+  const card=(X,Y,label,[nm,tx])=>{Y=text(label,X+26,Y+22,CW-52,`700 21px ${BODY}`,30,e.g);Y=text(nm,X+26,Y,CW-52,`30px ${HEAD}`,40);return text(tx,X+26,Y+2,CW-52,`23px ${BODY}`,32)+22};
+  const ab=AB[k], c1=['Always available',[ab.always[0],`${ab.always[1]}. ${ab.always[2]}`]], c2=['Once per Long Rest',ab.perk];
+  x.globalAlpha=0;const tall=Math.max(card(L,y,...c1),card(RX,y,...c2))-y;x.globalAlpha=1;
+  box(L,y,CW,tall,14,'#2c2b31',e.g);box(RX,y,CW,tall,14,'#2c2b31',e.g);card(L,y,...c1);card(RX,y,...c2);
+  const top=y+=tall+44;
   y=text('Elements close to you',L,y,CW,`38px ${HEAD}`,46)+10;
   for(const q of subs){y=text(`${E[q].n}, ${E[q].t}`,L,y+6,CW,`28px ${HEAD}`,36,E[q].g);y=text(E[q].sub,L,y,CW,`23px ${BODY}`,32);y=text(`${E[q].tr}. Element of ${E[q].m}.`,L,y,CW,`20px ${BODY}`,28,SOFT)+10}
   let z=text('Your pull between Order and Chaos',RX,top,CW,`38px ${HEAD}`,46)+24;
@@ -520,14 +646,14 @@ $('copy').onclick=$('copy2').onclick=copyImage;
 $('shareimg').onclick=()=>navigator.share({files:[file]}).catch(()=>{});
 $('closedlg').onclick=()=>$('dlg').close();
 $('dlg').onclick=x=>{if(x.target==$('dlg'))$('dlg').close()};
-function go(){at<0?show('intro'):at>=N?result():ask()}
+function go(){at<0?show('intro'):at>=total()?result():ask()}
 $('wheel').innerHTML=IMG+['lumen','nox','hydor','adamas','aer','tempus','est','non','gaea','interitus','pir','kryos'].map((k,i)=>`<polygon points="${E[k].area}" fill="${E[k].g}" stroke="#fff6e2" stroke-width="6" stroke-linejoin="round" style="animation-delay:${i}s"/>`).join('');
 $('start').onclick=()=>{name=$('who').value;if(!ans.length)set=deal();at=0;go()};
 $('who').oninput=()=>{name=$('who').value;save()};
 $('who').onkeydown=x=>{if(x.key=='Enter')$('start').click()};
-$('opts').onchange=x=>{const v=+x.target.value;if(ans[at]!==v){ans[at]=v;ans.length=at<9?Math.min(ans.length,Math.max(at+1,9)):at+1}$('need').textContent='';dis();save();kick(3)};
+$('opts').onchange=x=>{const v=+x.target.value;if(ans[at]!==v){ans[at]=v;const n=story();ans.length=at<n?Math.min(ans.length,Math.max(at+1,n)):at+1}$('need').textContent='';dis();save();kick(3)};
 $('note').oninput=()=>{notes[at]=$('note').value;save()};
-$('form').onsubmit=x=>{x.preventDefault();if(ans[at]==null){$('need').textContent='Choose the answer closest to yours to continue.';return}at++;at>=N?reveal():go()};
+$('form').onsubmit=x=>{x.preventDefault();if(ans[at]==null){$('need').textContent='Choose the answer closest to yours to continue.';return}at++;at>=total()?reveal():go()};
 $('skip').onclick=result;
 $('back').onclick=()=>{at--;go()};
 $('change').onclick=()=>{at=0;go()};
@@ -544,15 +670,15 @@ if(!still){
       x.fillStyle=m.c;x.globalAlpha=.12;x.beginPath();x.arc(m.x*W,m.y*H,m.r*3.2,0,7);x.fill();x.globalAlpha=.4+.3*Math.sin(m.t*1.6);x.beginPath();x.arc(m.x*W,m.y*H,m.r,0,7);x.fill()}
     requestAnimationFrame(frame)}; requestAnimationFrame(frame);
 }
-const good=s=>s&&s.q?.length==9&&s.q.every(i=>Q[i])&&s.f?.length==3&&s.f.every(i=>i==0||i==1)&&s.p?.length==9&&s.p.every(p=>[...p].sort().join('')=='0123');
+const good=s=>s&&[9,12].includes(s.q?.length)&&s.q.every(i=>Q[i])&&s.f?.length==3&&s.f.every(i=>i==0||i==1)&&s.p?.length==s.q.length&&s.p.every((p,i)=>[...p].sort().join('')==[...Q[s.q[i]][1].keys()].join(''));
 function boot(d){
   if(!d||!Array.isArray(d.ans))try{d=JSON.parse(localStorage.getItem('aether-reading'))}catch{}
   if(d&&Array.isArray(d.ans)){
     // Readings saved by the first version have no question set. The final cards were ordered differently there, so keep only the first nine answers.
-    set=good(d.set)?d.set:PLAIN; ans=d.ans.map(v=>v==null?null:+v); at=Math.min(d.at,N);
+    set=good(d.set)?d.set:PLAIN; ans=d.ans.map(v=>v==null?null:+v); at=Math.min(d.at,total());
     if(!good(d.set)){ans=ans.slice(0,9);at=Math.min(at,9)}
-    seen=Array.isArray(d.seen)?d.seen:[];notes=d.notes||{};name=d.name||'';$('who').value=name;
-    if(at>0&&[...Array(at).keys()].some(i=>!(ans[i]>=0&&ans[i]<4))){at=-1;ans=[]}}
+    seen=Array.isArray(d.seen)?d.seen:[];seen6=Array.isArray(d.seen6)?d.seen6:[];notes=d.notes||{};name=d.name||'';$('who').value=name;
+    if(at>0&&[...Array(at).keys()].some(i=>!(ans[i]>=0&&ans[i]<6))){at=-1;ans=[]}}
   go();
 }
 const hot=window.claude?.hot; hot?.snapshot?.(state);
