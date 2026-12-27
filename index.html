@@ -133,9 +133,10 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:22px}
 .cards div{background:var(--card);border:1.5px solid var(--a);border-radius:10px;padding:20px;display:grid;gap:6px;align-content:start}.cards b{color:var(--a)}
 #omen{border:2px solid var(--b);border-radius:10px;padding:22px;margin-top:36px;display:grid;gap:10px;background:var(--card)}
 #words dt{font-weight:700;margin-top:16px}#words dd{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-#all article{padding:18px 0;border-top:1px solid var(--line)}#all p{margin-top:6px}#all .small{color:var(--soft)}
 .gap{margin-top:clamp(36px,5vw,56px)}
 @media(max-width:680px){#res .top,#res .two,.rows,.cards{grid-template-columns:minmax(0,1fr)}}
+a.row{color:inherit;text-decoration:none;border-radius:6px}a.row:hover,a.row:focus-visible{background:#3a3841}a.row:hover span:first-child{text-decoration:underline}
+a.near{color:inherit;text-decoration:none;display:grid;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:18px;transition:transform .15s}a.near:hover{transform:translateY(-2px);border-color:var(--act)}.near .go{color:var(--act);text-decoration:underline;font-weight:700}
 </style>
 <section id="res" hidden>
   <div class="band"><div class="in top">
@@ -160,9 +161,9 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:22px}
         <p id="pulltxt"></p></div>
     </div>
     <div id="omen" hidden></div>
-    <div class="gap"><h2>All twelve affinities</h2><p>The percentage shows how strongly your answers pointed to each element.</p><div class="rows" id="rows"></div></div>
+    <div class="gap"><h2>All twelve affinities</h2><p>The percentage shows how strongly your answers pointed to each element. Choose any of them to read more.</p><div class="rows" id="rows"></div></div>
     <div class="gap" id="words" hidden><h2>In your own words</h2><dl></dl></div>
-    <details class="gap"><summary>Read every element</summary><div id="all"></div></details>
+    <div data-journey-explore></div>
     <div class="gap"><div data-journey-next></div></div>
     <div class="acts"><button class="main" id="copy2">Copy as image</button><button id="change">Change my answers</button><button id="again">Start over with new questions</button></div>
   </div></div>
@@ -547,16 +548,15 @@ function result(){
   $('cap').textContent=`The solid outline marks ${e.n}, your element. Dashed outlines mark ${E[subs[0]].n} and ${E[subs[1]].n}, and larger circles mean a stronger affinity. The small center point sits nearer Aether or Malicor depending on your pull.`;
   const ab=AB[k];
   $('cards').innerHTML=`<div><b>Always available</b><h3>${ab.always[0]}</h3><p>${ab.always[1]}. ${ab.always[2]}</p></div><div><b>Once per Long Rest</b><h3>${ab.perk[0]}</h3><p>${ab.perk[1]}</p></div>`;
-  $('subs').innerHTML=subs.map(x=>`<div><h3 style="color:${E[x].g}">${E[x].n}, ${E[x].t}</h3><p>${E[x].sub}</p><p class="small">${E[x].tr}. Element of ${E[x].m}.</p></div>`).join('');
+  $('subs').innerHTML=subs.map(x=>`<a class="near" href="${journey.at('aether',x)}"><h3 style="color:${E[x].g}">${E[x].n}, ${E[x].t}</h3><p>${E[x].sub}</p><p class="small">${E[x].tr}. Element of ${E[x].m}.</p><p class="go">Read about ${E[x].n}</p></a>`).join('');
   $('pull').innerHTML=`<i style="left:${100-near}%"></i>`; $('pull').setAttribute('aria-label',`${near} percent toward Aether, ${100-near} percent toward Malicor`);
   const lean=near>=75?'You stand close to Aether. Structure, duty and purpose come naturally to you.':near>=56?'You lean toward Aether. You trust order, but you leave room for surprise.':near>=45?'You stand between the two. You can keep a rule or break one, and you know the cost of both.':near>=26?'You lean toward Malicor. You trust change and instinct more than rules.':'You stand close to Malicor. Freedom matters more to you than safety, and the dark has noticed.';
   $('pulltxt').textContent=`${near}% Order, ${100-near}% Chaos. ${lean} ${e.n} itself is an element of ${e.side>0?'Order':'Chaos'}.`;
   const rare=near>=81?'aether':near<=19?'malicor':null; $('omen').hidden=!rare;
-  if(rare)$('omen').innerHTML=`<p><b>A rare card has turned over beside yours</b></p><h2>${RARE[rare][0]}</h2><p>${RARE[rare][1]}</p><p><b>Ask your DM before you claim this one.</b></p>`;
-  $('rows').innerHTML=r.order.map((x,i)=>`<div class="row${x==k||subs.includes(x)?' on':''}"><span>${E[x].n}</span><u><i style="width:${pc(x)}%;background:${E[x].g};animation-delay:${.3+i*.07}s"></i></u><span>${pc(x)}%</span></div>`).join('');
+  if(rare)$('omen').innerHTML=`<p><b>A rare card has turned over beside yours</b></p><h2>${RARE[rare][0]}</h2><p>${RARE[rare][1]}</p><p><b>Ask your DM before you claim this one.</b> <a href="${journey.at('aether',rare)}">Read its entry</a></p>`;
+  $('rows').innerHTML=r.order.map((x,i)=>`<a href="${journey.at('aether',x)}" class="row${x==k||subs.includes(x)?' on':''}"><span>${E[x].n}</span><u><i style="width:${pc(x)}%;background:${E[x].g};animation-delay:${.3+i*.07}s"></i></u><span>${pc(x)}%</span></a>`).join('');
   const w=Object.keys(notes).map(Number).filter(i=>notes[i]?.trim()).sort((a,b)=>a-b);
   $('words').hidden=!w.length; $('words').querySelector('dl').innerHTML=w.map(i=>`<dt>${esc(title(i))}</dt><dd>${esc(notes[i].trim())}</dd>`).join('');
-  $('all').innerHTML=[...K.map(x=>[`${E[x].n}, ${E[x].t}`,E[x].r,`${E[x].side>0?'Order':'Chaos'}. Element of ${E[x].m}. ${E[x].tr}.`]),[...RARE.aether,'The ultimate Order. Pure magic. Ask your DM.'],[...RARE.malicor,'The ultimate Chaos. Pure destruction. Ask your DM.']].map(x=>`<article><h3>${x[0]}</h3><p class="small">${x[2]}</p><p>${x[1]}</p></article>`).join('');
   $('said').textContent='';
   last={r,k,e,subs,pc,near,rare,who,w};
   $('copytxt').onclick=async()=>{
@@ -564,7 +564,7 @@ function result(){
     try{await navigator.clipboard.writeText(txt);$('said').textContent='Text copied. Paste it into a message to your DM.'}
     catch{$('said').textContent='Your browser blocked copying. Select the text on this page, or take a screenshot.'}
   };
-  journey.put({aether:k},fresh); if(w.length)journey.put({words:{aether:w.map(i=>[title(i),notes[i].trim()])}},fresh); fresh=false;
+  journey.finish('aether',k,Object.fromEntries(K.map(x=>[x,pc(x)])));journey.put({aether:k},fresh); if(w.length)journey.put({words:{aether:w.map(i=>[title(i),notes[i].trim()])}},fresh); fresh=false;
   show('res'); save();
 }
 // Draws the whole reading as one picture. Runs twice: once to find the height, once to paint.
