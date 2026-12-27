@@ -49,7 +49,8 @@ svg,img{display:block;width:100%;height:auto}.small{font-size:16px}
 #intro{min-height:100vh;display:grid;align-items:center}
 #intro .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,5vw,64px);align-items:center;width:100%}
 #intro .txt{display:grid;gap:20px;justify-items:start}
-#intro label{font-weight:700}#intro .field{width:100%;max-width:340px}
+#intro label{font-weight:700}#known{width:100%}#known summary{cursor:pointer;font-weight:700;color:var(--act)}#known .field{margin-top:12px}#known .small{color:var(--soft);margin-top:10px}select{font:inherit;width:100%;min-height:50px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+#intro .field{width:100%;max-width:340px}
 #wheel{animation:bob 9s ease-in-out infinite}#wheel polygon{opacity:0;animation:lit 12s linear infinite}
 @media(max-width:680px){#intro .in{grid-template-columns:minmax(0,1fr)}#intro{align-items:start}}
 </style>
@@ -59,6 +60,10 @@ svg,img{display:block;width:100%;height:auto}.small{font-size:16px}
     <p>Everyone in Aeterno leans toward one element of the Aether. Fifteen questions will find yours, and the elements that stand close behind it.</p>
     <p>There are no right answers. Reply as your character would, or as yourself if you have not made one yet. It takes about six minutes, and the questions change each time.</p>
     <div class="field"><label for="who">Character name (optional)</label><input id="who" maxlength="60" autocomplete="off"></div>
+    <details id="known"><summary>Already know your culture or your faith?</summary>
+      <div class="field"><label for="cul">Species or culture</label><select id="cul"></select></div>
+      <div class="field"><label for="fai">Faith</label><select id="fai"></select></div>
+      <p class="small">Each gives a small push toward elements that suit it. They fill in by themselves if you have taken those quizzes.</p></details>
     <button class="main" id="start">Begin the reading</button>
   </div>
   <svg id="wheel" viewBox="146 158 1438 1250" role="img" aria-label="The Aether diagram: a hexagon of twelve colored elements around Aether and Malicor at the center."></svg>
@@ -141,6 +146,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:22px}
       <p id="read"></p>
       <div class="acts"><button class="main" id="copy">Copy as image</button><button id="copytxt">Copy as text</button></div>
       <p id="said" role="status" class="small"></p>
+      <div data-journey-next></div>
     </div>
     <figure><svg id="map" viewBox="146 158 1438 1250" role="img"></svg><figcaption id="cap"></figcaption></figure>
   </div></div>
@@ -157,6 +163,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:22px}
     <div class="gap"><h2>All twelve affinities</h2><p>The percentage shows how strongly your answers pointed to each element.</p><div class="rows" id="rows"></div></div>
     <div class="gap" id="words" hidden><h2>In your own words</h2><dl></dl></div>
     <details class="gap"><summary>Read every element</summary><div id="all"></div></details>
+    <div class="gap"><div data-journey-next></div></div>
     <div class="acts"><button class="main" id="copy2">Copy as image</button><button id="change">Change my answers</button><button id="again">Start over with new questions</button></div>
   </div></div>
 </section>
@@ -170,6 +177,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:22px}
 <div class="acts"><a id="saveimg" hidden>Save image</a><button id="shareimg" hidden>Share</button><button id="closedlg">Close</button></div></dialog>
 </main>
 
+<script src="journey.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -458,6 +466,7 @@ const F=[{k:4,p:3,v:[
 const BROAD=27, G=BROAD/3, H=(Q.length-BROAD)/2; // question groups with four and with six answers
 const PLAIN={q:[0,1,2,3,4,5,6,7,8],f:[0,0,0],p:Array(9).fill('0123')};
 
+let cul='', fai='', fresh=false; // what the player already knows, and whether this result is new
 let ans=[], notes={}, at=-1, name='', set=PLAIN, seen=[], seen6=[];
 // Saved quizzes keep their own length: older ones had nine story questions, new ones have twelve.
 const story=()=>set.q.length, total=()=>story()+3;
@@ -470,8 +479,8 @@ function deal(){
   const q=[...mix(g.flatMap(i=>[i*3,i*3+1,i*3+2])),...mix(h.flatMap(i=>[BROAD+i*2,BROAD+i*2+1]))];
   return {q,f:[0,1,2].map(()=>Math.random()*2|0),p:q.map(i=>mix([...Q[i][1].keys()]).join(''))};
 }
-function tally(a,st=set){
-  const s=Object.fromEntries(K.map(k=>[k,0])); let win=null;
+function tally(a,st=set,cu=cul,fa=fai){
+  const push=k=>journey.lean('aether',k,{people:cu,faith:fa}), s=Object.fromEntries(K.map(k=>[k,push(k)])); let win=null;
   const rank=()=>[...K].sort((x,y)=>s[y]-s[x]||tie(a,x)-tie(a,y)), cards=[];
   const n=st.q.length;
   for(let i=0;i<n+3;i++){
@@ -483,14 +492,14 @@ function tally(a,st=set){
   const order=rank(); if(win){order.splice(order.indexOf(win),1);order.unshift(win)}
   let w=0,p=0; K.forEach(k=>{const q=s[k]**2;w+=q;p+=q*E[k].side});
   // The most points an element could have earned in this quiz.
-  const max=Object.fromEntries(K.map(k=>[k,st.q.reduce((m,q)=>{const o=Q[q][1].find(x=>x[1].split(' ').includes(k))[1].split(' ');return m+pts(q,o.indexOf(k))},0)+10]));
+  const max=Object.fromEntries(K.map(k=>[k,st.q.reduce((m,q)=>{const o=Q[q][1].find(x=>x[1].split(' ').includes(k))[1].split(' ');return m+pts(q,o.indexOf(k))},0)+10+push(k)]));
   return {s,order,win,cards,max,pull:w?p/w:0};
 }
 // Ties resolve by the answers given, not by a fixed order.
 function tie(a,k){const n=K.indexOf(k);let h=n*31+7;a.slice(0,12).forEach((v,i)=>h=(h*17+v*(i+3)+n*5)%997);return h}
 window.affinity={tally,deal,Q,F,K};
 
-const state=()=>({ans,notes,at,name,set,seen,seen6});
+const state=()=>({ans,notes,at,name,cul,fai,set,seen,seen6});
 function save(){try{localStorage.setItem('aether-reading',JSON.stringify(state()))}catch{}}
 function show(id){for(const x of['intro','quiz','wait','res'])$(x).hidden=x!=id;scrollTo(0,0);$('t-'+id).focus({preventScroll:true})}
 function tint(o){const r=document.documentElement.style;r.setProperty('--a',E[o[0]].g);r.setProperty('--b',E[o[1]].g)}
@@ -555,6 +564,7 @@ function result(){
     try{await navigator.clipboard.writeText(txt);$('said').textContent='Text copied. Paste it into a message to your DM.'}
     catch{$('said').textContent='Your browser blocked copying. Select the text on this page, or take a screenshot.'}
   };
+  journey.put({aether:k},fresh); if(w.length)journey.put({words:{aether:w.map(i=>[title(i),notes[i].trim()])}},fresh); fresh=false;
   show('res'); save();
 }
 // Draws the whole reading as one picture. Runs twice: once to find the height, once to paint.
@@ -646,14 +656,20 @@ $('copy').onclick=$('copy2').onclick=copyImage;
 $('shareimg').onclick=()=>navigator.share({files:[file]}).catch(()=>{});
 $('closedlg').onclick=()=>$('dlg').close();
 $('dlg').onclick=x=>{if(x.target==$('dlg'))$('dlg').close()};
-function go(){at<0?show('intro'):at>=total()?result():ask()}
+// Before a quiz starts, take over whatever the other quizzes already know.
+function sync(){if(at>=0||ans.length)return;const c=journey.now;if(c.who&&document.activeElement!=$('who')){name=c.who;$('who').value=name}cul=c.people||'';fai=c.faith||'';$('cul').value=cul;$('fai').value=fai;$('known').open=!!(cul||fai)}
+function go(){sync();at<0?show('intro'):at>=total()?result():ask()}
 $('wheel').innerHTML=IMG+['lumen','nox','hydor','adamas','aer','tempus','est','non','gaea','interitus','pir','kryos'].map((k,i)=>`<polygon points="${E[k].area}" fill="${E[k].g}" stroke="#fff6e2" stroke-width="6" stroke-linejoin="round" style="animation-delay:${i}s"/>`).join('');
 $('start').onclick=()=>{name=$('who').value;if(!ans.length)set=deal();at=0;go()};
-$('who').oninput=()=>{name=$('who').value;save()};
+$('who').oninput=()=>{name=$('who').value;save();journey.put({who:name})};
+$('cul').innerHTML=journey.options('people');$('fai').innerHTML=journey.options('faith');
+$('cul').onchange=()=>{cul=$('cul').value;ans.length=Math.min(ans.length,story());save();journey.put({people:cul})};
+$('fai').onchange=()=>{fai=$('fai').value;ans.length=Math.min(ans.length,story());save();journey.put({faith:fai})};
+journey.onChange(sync);
 $('who').onkeydown=x=>{if(x.key=='Enter')$('start').click()};
 $('opts').onchange=x=>{const v=+x.target.value;if(ans[at]!==v){ans[at]=v;const n=story();ans.length=at<n?Math.min(ans.length,Math.max(at+1,n)):at+1}$('need').textContent='';dis();save();kick(3)};
 $('note').oninput=()=>{notes[at]=$('note').value;save()};
-$('form').onsubmit=x=>{x.preventDefault();if(ans[at]==null){$('need').textContent='Choose the answer closest to yours to continue.';return}at++;at>=total()?reveal():go()};
+$('form').onsubmit=x=>{x.preventDefault();if(ans[at]==null){$('need').textContent='Choose the answer closest to yours to continue.';return}at++;if(at>=total()){fresh=true;reveal()}else go()};
 $('skip').onclick=result;
 $('back').onclick=()=>{at--;go()};
 $('change').onclick=()=>{at=0;go()};
@@ -677,12 +693,13 @@ function boot(d){
     // Readings saved by the first version have no question set. The final cards were ordered differently there, so keep only the first nine answers.
     set=good(d.set)?d.set:PLAIN; ans=d.ans.map(v=>v==null?null:+v); at=Math.min(d.at,total());
     if(!good(d.set)){ans=ans.slice(0,9);at=Math.min(at,9)}
-    seen=Array.isArray(d.seen)?d.seen:[];seen6=Array.isArray(d.seen6)?d.seen6:[];notes=d.notes||{};name=d.name||'';$('who').value=name;
+    seen=Array.isArray(d.seen)?d.seen:[];seen6=Array.isArray(d.seen6)?d.seen6:[];notes=d.notes||{};name=d.name||'';$('who').value=name;cul=d.cul||'';fai=d.fai||'';$('cul').value=cul;$('fai').value=fai;
     if(at>0&&[...Array(at).keys()].some(i=>!(ans[i]>=0&&ans[i]<6))){at=-1;ans=[]}}
   go();
 }
 const hot=window.claude?.hot; hot?.snapshot?.(state);
-hot?.ready?hot.ready(boot):boot(hot?.data);
+const begin=d=>{boot(d);journey.mount('aether')};
+hot?.ready?hot.ready(begin):begin(hot?.data);
 }
 </script>
 </body>
