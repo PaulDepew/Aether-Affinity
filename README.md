@@ -7,6 +7,8 @@ A character quiz for players in the world of Aeterno. Twelve questions, drawn fr
 - `diagram.webp`: the Aether color diagram
 - `.nojekyll`: tells GitHub Pages to serve the files as they are
 
+Players can copy or save their full result as an image. The function `paint` in `index.html` draws it.
+
 ## Hosting on GitHub Pages
 In the repository, open **Settings > Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`, and save.
 

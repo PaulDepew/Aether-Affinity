@@ -70,6 +70,7 @@ svg,img{display:block;width:100%;height:auto}.small{font-size:16px}
 .track{height:8px;border-radius:4px;background:#403e47;margin:8px 0 clamp(24px,4vw,40px);overflow:hidden}
 .track i{display:block;height:100%;background:var(--rain);clip-path:inset(0 100% 0 0);transition:clip-path .6s cubic-bezier(.2,.8,.2,1)}
 fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:22px}
+#hint{color:var(--soft);margin:-10px 0 18px}
 #t-quiz.go{animation:rise .5s both}
 .opt{display:flex;gap:14px;align-items:flex-start;padding:16px;margin-bottom:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;transition:transform .2s,border-color .2s,background .2s;animation:rise .5s both}
 .opt:nth-child(1){animation-delay:.1s}.opt:nth-child(2){animation-delay:.18s}.opt:nth-child(3){animation-delay:.26s}.opt:nth-child(4){animation-delay:.34s}
@@ -77,7 +78,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:22px}
 .opt:has(:checked){border-color:var(--act);background:#35434a;box-shadow:inset 0 0 0 1px var(--act)}
 .opt:has(:focus-visible){outline:3px solid var(--act);outline-offset:3px}
 .opt input{flex:none;width:22px;height:22px;margin:3px 0 0;padding:0;accent-color:var(--act);outline:none}
-#quiz details{margin:18px 0 24px}summary{cursor:pointer;color:var(--act);font-weight:700;padding:10px 0;min-height:44px}
+#quiz details{margin:6px 0 18px}summary{cursor:pointer;color:var(--act);font-weight:700;padding:10px 0;min-height:44px}
 #quiz details p{color:var(--soft);margin-bottom:8px}
 .nav{display:flex;gap:12px;justify-content:space-between}
 #need{color:#ffb3a6;font-weight:700;min-height:28px;margin-top:10px}
@@ -86,10 +87,10 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:22px}
   <div class="prog"><span id="count"></span><span id="stage"></span></div>
   <div class="track" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="12" id="bar"><i></i></div>
   <form id="form">
-    <fieldset><legend><h2 id="t-quiz" tabindex="-1"></h2></legend><div id="opts"></div></fieldset>
-    <details id="own"><summary>Add your answer in your own words (optional)</summary>
-      <p class="small" id="ownhelp">This does not change your result. It is saved with your reading as notes for your character.</p>
-      <textarea id="note" rows="3" maxlength="600" aria-label="Your answer in your own words" aria-describedby="ownhelp"></textarea>
+    <fieldset><legend><h2 id="t-quiz" tabindex="-1"></h2></legend><p id="hint">Pick the answer closest to yours. It does not have to fit perfectly.</p><div id="opts"></div></fieldset>
+    <details id="own" open><summary>Or say it in your own words (optional)</summary>
+      <p class="small" id="ownhelp">Saved with your reading as character notes. It does not change your result.</p>
+      <textarea id="note" rows="2" maxlength="600" aria-label="Your answer in your own words" aria-describedby="ownhelp"></textarea>
     </details>
     <div class="nav"><button type="button" id="back">Back</button><button class="main" id="next">Continue</button></div>
     <p id="need" role="alert"></p>
@@ -136,7 +137,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:22px}
       <h1 id="t-res" tabindex="-1"></h1>
       <p id="traits"></p>
       <p id="read"></p>
-      <div class="acts"><button class="main" id="copy">Copy my reading</button></div>
+      <div class="acts"><button class="main" id="copy">Copy as image</button><button id="copytxt">Copy as text</button></div>
       <p id="said" role="status" class="small"></p>
     </div>
     <figure><svg id="map" viewBox="146 158 1438 1250" role="img"></svg><figcaption id="cap"></figcaption></figure>
@@ -153,9 +154,17 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:22px}
     <div class="gap"><h2>All twelve affinities</h2><p>The percentage shows how strongly your answers pointed to each element.</p><div class="rows" id="rows"></div></div>
     <div class="gap" id="words" hidden><h2>In your own words</h2><dl></dl></div>
     <details class="gap"><summary>Read every element</summary><div id="all"></div></details>
-    <div class="acts"><button id="change">Change my answers</button><button id="again">Start over with new questions</button></div>
+    <div class="acts"><button class="main" id="copy2">Copy as image</button><button id="change">Change my answers</button><button id="again">Start over with new questions</button></div>
   </div></div>
 </section>
+<style>
+#dlg{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:24px;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+#dlg::backdrop{background:#121115cc}#dlg h2{margin-bottom:10px}
+#dlg img{border-radius:10px;border:1px solid var(--line);max-height:52vh;object-fit:contain;object-position:top;background:var(--bg);margin-top:16px}
+#dlg a{display:inline-grid;place-items:center;min-height:48px;padding:12px 24px;border-radius:8px;background:var(--act);color:#1c2326;font-weight:700;text-decoration:none}
+</style>
+<dialog id="dlg" aria-labelledby="t-dlg"><h2 id="t-dlg">Your reading as an image</h2><p id="shot" role="status"></p><img id="prev" alt="" hidden>
+<div class="acts"><a id="saveimg" hidden>Save image</a><button id="shareimg" hidden>Share</button><button id="closedlg">Close</button></div></dialog>
 </main>
 
 <script>
@@ -182,157 +191,160 @@ malicor:['Malicor, the Card That Burns','The reader falls silent and reaches to 
 // Every question splits the twelve elements across four answers. First element listed gets 3 points, the others 1.5.
 // Questions come in groups of three. Within a group each element comes first exactly once, so any three groups make a fair quiz.
 const Q=[
-['A storm has broken the bridge you need to cross before nightfall. What do you do first?',[
- ['Study what is left, then start rebuilding it.','est kryos interitus'],
- ['Slip away to find my own way across. There is always one.','aer pir nox'],
- ['Take charge. Someone has to choose the crossing and the moment.','tempus lumen adamas'],
- ['Sit with the others until they are calm. The river will settle too.','hydor gaea non']]],
-['A stranger at the inn is telling a grand tale, and you know it is false. What do you do?',[
- ['Climb on the table and tell a bigger one.','pir aer est'],
- ['Say so. The truth deserves better.','lumen adamas non'],
- ['Keep quiet and work out why they are lying.','nox kryos tempus'],
- ['Let it be. Someone who needs a story that badly is grieving something.','interitus hydor gaea']]],
-['A city has fallen. You may carry one thing out of the ruins.',[
- ['Seeds from its gardens, so some of it lives on.','gaea interitus est'],
- ['Nothing. What is gone cannot weigh me down.','non aer pir'],
- ['Its sealed records. Someone must know exactly what happened here.','kryos nox tempus'],
- ['The stone where its people carved their promises.','adamas lumen hydor']]],
-['Your closest companion has broken a promise to you. How do you answer?',[
- ['I ask what hurt them enough to do it.','hydor gaea aer'],
- ['I say nothing. I will not be caught out twice.','nox kryos non'],
- ['We mend it, with clear terms, and make it stronger than before.','est adamas interitus'],
- ['Loudly, at once, and to their face. Then it is over.','pir tempus lumen']]],
+// group 1
+['A storm has washed out the bridge you need to cross. What do you do first?',[
+ ['Look over the damage and work out how to rebuild it.','est kryos interitus'],
+ ['Go off on my own and find another way across.','aer pir nox'],
+ ['Take charge and tell everyone the plan.','tempus lumen adamas'],
+ ['Check on the others and keep everyone calm.','hydor gaea non']]],
+['A stranger at the inn is telling an exciting story, but you know it is a lie. What do you do?',[
+ ['Join in and tell an even bigger story.','pir aer est'],
+ ['Speak up and tell everyone the truth.','lumen adamas non'],
+ ['Stay quiet and try to work out why they are lying.','nox kryos tempus'],
+ ['Let them have it. They may need that story.','interitus hydor gaea']]],
+['Your home city has been destroyed. You can save one thing. What do you take?',[
+ ['Seeds from the gardens, so something can grow again.','gaea interitus est'],
+ ['Nothing. I would rather start fresh.','non aer pir'],
+ ['The city records, so the facts are not lost.','kryos nox tempus'],
+ ['The stone carved with the promises our people made.','adamas lumen hydor']]],
+// group 2
+['A close friend breaks a promise to you. How do you react?',[
+ ['I ask what happened and try to understand.','hydor gaea aer'],
+ ['I say nothing, but I trust them less from now on.','nox kryos non'],
+ ['I talk it through and agree on how to fix it.','est adamas interitus'],
+ ['I tell them right away that I am angry, then I move on.','pir tempus lumen']]],
 ['When do you feel most like yourself?',[
- ['In the moment before I act, when everything turns quiet and clear.','tempus kryos est'],
- ['At a full table, with everyone I love fed and laughing.','gaea pir lumen'],
- ['On an unfamiliar road, where nobody expects me.','aer non nox'],
- ['Beside someone on their worst day, not leaving.','interitus hydor adamas']]],
-['You are offered a crown. What do you say?',[
- ['\u201cWho wants me to wear it?\u201d Then I wait for the real answer.','kryos nox interitus'],
- ['\u201cOnly if the law binds me as tightly as everyone else.\u201d','adamas est hydor'],
- ['\u201cNo.\u201d It is a heavy hat, and I have somewhere to be.','non aer pir'],
- ['\u201cYes.\u201d Someone should do it honestly.','lumen tempus gaea']]],
-['Which of these do you fear most?',[
- ['Being caged.','aer pir hydor'],
- ['Making a mistake I cannot undo.','est kryos tempus'],
- ['Losing someone I swore to protect.','gaea lumen adamas'],
- ['Being truly seen, with nowhere left to hide.','nox non interitus']]],
-['Your enemy kneels, beaten, and asks for mercy. What do you do?',[
- ['Offer a hand up. The fighting is done.','hydor gaea lumen'],
- ['Hand back their sword. That ended far too soon.','pir aer nox'],
- ['Weigh what they did, and give them exactly what it earned.','kryos adamas tempus'],
- ['Let who they were die here. They leave with a new name.','interitus non est']]],
-['How should your story end?',[
- ['With one act, at exactly the right moment.','tempus pir est'],
- ['With a blank page. Not everything needs an ending.','non nox interitus'],
- ['With my name in the songs that teach courage.','lumen aer hydor'],
- ['With me still at the gate, and the gate still standing.','adamas gaea kryos']]],
+ ['When I am completely focused, just before I act.','tempus kryos est'],
+ ['When I am sharing a meal with people I love.','gaea pir lumen'],
+ ['When I am somewhere new and nobody knows me.','aer non nox'],
+ ['When I am helping someone through a hard time.','interitus hydor adamas']]],
+['You are offered the crown of a kingdom. What do you say?',[
+ ['\u201cWhy me?\u201d I want to know what they are really after.','kryos nox interitus'],
+ ['\u201cOnly if I have to follow the law like everyone else.\u201d','adamas est hydor'],
+ ['\u201cNo, thank you.\u201d I would rather be free.','non aer pir'],
+ ['\u201cYes.\u201d I would try to be a good and honest ruler.','lumen tempus gaea']]],
+// group 3
+['Which of these scares you the most?',[
+ ['Being trapped, with no way to leave.','aer pir hydor'],
+ ['Making a mistake that I can never fix.','est kryos tempus'],
+ ['Failing to protect someone I care about.','gaea lumen adamas'],
+ ['Having someone know everything about me.','nox non interitus']]],
+['You have beaten your enemy, and they ask for mercy. What do you do?',[
+ ['Help them up. The fight is over.','hydor gaea lumen'],
+ ['Give back their sword and ask for a better fight.','pir aer nox'],
+ ['Decide on a fair punishment for what they did.','kryos adamas tempus'],
+ ['Let them go, if they leave their old life behind.','interitus non est']]],
+['How would you like your story to end?',[
+ ['With one great act that changes everything.','tempus pir est'],
+ ['Quietly. I do not need to be remembered.','non nox interitus'],
+ ['As a hero people still sing about.','lumen aer hydor'],
+ ['Still protecting my home and the people in it.','adamas gaea kryos']]],
 // group 4
-['You are lost in a deep wood at night. What do you do?',[
- ['Make camp, set the watches, and hold this ground until morning.','adamas gaea tempus'],
- ['Pick a direction. Lost is only another word for exploring.','aer pir est'],
- ['Follow the sound of water. Every river leads to something undiscovered.','hydor interitus lumen'],
- ['Put out the lantern, and let the dark have its say.','non nox kryos']]],
-['Someone insults you across a crowded hall. What do you do?',[
- ['Look at them until they wish they had not spoken.','kryos adamas non'],
- ['Throw something back. Possibly a chair.','pir aer lumen'],
- ['Ask them to sit and eat. Hungry people say foolish things.','gaea hydor interitus'],
- ['Answer once, so well that the hall remembers it.','tempus nox est']]],
-['There is a locked door in the castle that nobody will discuss.',[
- ['I ask the lord about it, in front of everyone.','lumen pir adamas'],
- ['I learn who else is watching it before I go near.','nox kryos non'],
- ['I take the lock apart to see how it was made.','est aer tempus'],
- ['I find the one who grieves behind it, and ask what was lost.','interitus hydor gaea']]],
+['You are lost in the woods at night. What do you do?',[
+ ['Make camp, take turns on watch, and wait for morning.','adamas gaea tempus'],
+ ['Pick a direction and go. Being lost is an adventure.','aer pir est'],
+ ['Follow a stream and see what I discover along the way.','hydor interitus lumen'],
+ ['Put out my light, stay still, and listen.','non nox kryos']]],
+['Someone insults you in front of a crowd. How do you respond?',[
+ ['I stare at them in silence until they back down.','kryos adamas non'],
+ ['I lose my temper and give it right back.','pir aer lumen'],
+ ['I stay kind and ask what is really bothering them.','gaea hydor interitus'],
+ ['I give one clever reply that ends it.','tempus nox est']]],
+['There is a locked door in the castle, and nobody will talk about it. What do you do?',[
+ ['Ask the ruler about it openly.','lumen pir adamas'],
+ ['Watch in secret to see who comes and goes.','nox kryos non'],
+ ['Study the lock and find a way to open it.','est aer tempus'],
+ ['Find out whether someone was hurt by what happened there.','interitus hydor gaea']]],
 // group 5
-['Your ship is sinking. What do you save first?',[
- ['Order. I fill the boats and keep the count.','tempus kryos lumen'],
- ['The ones who cannot swim. I will not leave without them.','gaea hydor adamas'],
- ['Nothing. Things are only things, and I can swim.','non aer interitus'],
- ['The ship. I have one terrible idea, and it might work.','pir est nox']]],
-['What do you want most from a teacher?',[
- ['The same drill every day, and their faith that I will master it.','adamas gaea tempus'],
- ['A workshop, good tools, and leave to ruin a few things.','est pir aer'],
- ['The lesson they were told never to teach.','nox non interitus'],
- ['Everything they know, and then the name of whoever taught them.','hydor lumen kryos']]],
-['A shrine to a forgotten wyrd stands beside the road.',[
- ['I read every mark on it before I touch anything.','kryos nox tempus'],
- ['I mend its lamp and light it. No one should be forgotten.','lumen adamas est'],
- ['I leave a coin and a joke, and carry on.','aer pir hydor'],
- ['I leave it to the moss. It is becoming something new.','interitus non gaea']]],
+['Your ship is sinking. What do you do first?',[
+ ['Give orders and get everyone into the boats.','tempus kryos lumen'],
+ ['Help the people who cannot swim.','gaea hydor adamas'],
+ ['Leave my things behind and swim for it.','non aer interitus'],
+ ['Try something risky to save the ship.','pir est nox']]],
+['What kind of teacher would you learn the most from?',[
+ ['A patient one who makes me practice until I get it right.','adamas gaea tempus'],
+ ['One who lets me experiment and make a mess.','est pir aer'],
+ ['One who will teach me what others say is forbidden.','nox non interitus'],
+ ['A well-traveled one who can answer all of my questions.','hydor lumen kryos']]],
+['You find an old, forgotten shrine beside the road. What do you do?',[
+ ['Study it carefully before I touch anything.','kryos nox tempus'],
+ ['Clean it up and repair it.','lumen adamas est'],
+ ['Leave a small gift and keep traveling.','aer pir hydor'],
+ ['Leave it alone. Nature is taking it back.','interitus non gaea']]],
 // group 6
-['Someone you love is about to make a terrible choice.',[
- ['I let them make it, and I am there for what comes after.','interitus hydor non'],
- ['I stand in the doorway. They will have to tell me why.','adamas lumen kryos'],
- ['I go with them. If it is a disaster, it will be ours.','pir aer gaea'],
- ['I quietly arrange things so that it cannot go wrong.','nox est tempus']]],
-['You have one free day in a great city. How do you spend it?',[
- ['I fill a basket at the market and cook for everyone I know.','gaea hydor lumen'],
- ['Somewhere quiet, behind a door that locks.','kryos interitus non'],
- ['With no plan. I will see where the streets go.','aer pir nox'],
- ['In the craft halls, until they ask me to leave.','est adamas tempus']]],
-['What do people most often get wrong about you?',[
- ['They think I agree with them. I am only trying to understand.','hydor nox gaea'],
- ['They think I am angry. I am only paying attention.','tempus kryos pir'],
- ['They think I am sad. I am only unattached.','non interitus aer'],
- ['They think it comes easily to me. It does not.','lumen adamas est']]],
+['Someone you love is about to make a big mistake. What do you do?',[
+ ['Let them choose, and be there for them afterward.','interitus hydor non'],
+ ['Tell them plainly that they are wrong, and try to stop them.','adamas lumen kryos'],
+ ['Go with them, so that they are not alone.','pir aer gaea'],
+ ['Quietly fix things so that it turns out all right.','nox est tempus']]],
+['You have a free day in a big city. How do you spend it?',[
+ ['Buying food at the market and cooking for my friends.','gaea hydor lumen'],
+ ['Resting somewhere quiet, on my own.','kryos interitus non'],
+ ['Wandering around with no plan at all.','aer pir nox'],
+ ['Visiting workshops to see how things are made.','est adamas tempus']]],
+['What do people often get wrong about you?',[
+ ['They think I agree with them, when I am only listening.','hydor nox gaea'],
+ ['They think I am angry, when I am only focused.','tempus kryos pir'],
+ ['They think I am sad, when I just like my distance.','non interitus aer'],
+ ['They think things come easily to me, when I work hard.','lumen adamas est']]],
 // group 7
-['The camp is asleep and the last watch is yours. What is on your mind?',[
- ['Every way they could come at us, and my answer to each.','kryos tempus est'],
- ['The faces around the fire, and who looked thin tonight.','gaea hydor adamas'],
- ['How much I want the sun to rise so that it can begin.','pir aer lumen'],
- ['Who will not be here tomorrow, and how to remember them.','interitus non nox']]],
-['An old power offers you one gift. Which do you ask for?',[
- ['To always know the right moment.','tempus adamas est'],
- ['To never be lost, or to never mind it.','aer non pir'],
- ['To hear what is said after I leave the room.','nox kryos hydor'],
- ['To be believed whenever I speak the truth.','lumen gaea interitus']]],
-['Two friends are fighting, and each wants you on their side.',[
- ['I say who is right, and I do not change my answer.','adamas lumen pir'],
- ['I ask questions until they finally hear each other.','hydor gaea interitus'],
- ['I find a third way that works better than either.','est tempus nox'],
- ['I leave them to it. It is not my argument.','non aer kryos']]],
+['It is the night before a battle, and you cannot sleep. What are you thinking about?',[
+ ['The plan, and everything that could go wrong.','kryos tempus est'],
+ ['My friends, and whether they are all right.','gaea hydor adamas'],
+ ['How excited I am for it to start.','pir aer lumen'],
+ ['The people who may not come home.','interitus non nox']]],
+['A powerful spirit offers you one gift. Which do you choose?',[
+ ['Always knowing the right time to act.','tempus adamas est'],
+ ['Being free to go anywhere I want.','aer non pir'],
+ ['Hearing what people say when I am not there.','nox kryos hydor'],
+ ['Being believed whenever I tell the truth.','lumen gaea interitus']]],
+['Two of your friends are arguing, and both want you on their side. What do you do?',[
+ ['Say who I think is right, and stick to it.','adamas lumen pir'],
+ ['Listen to both and help them understand each other.','hydor gaea interitus'],
+ ['Suggest a new idea that works for both of them.','est tempus nox'],
+ ['Stay out of it. It is their problem to solve.','non aer kryos']]],
 // group 8
-['A crowd in the square is turning into a mob.',[
- ['I climb to where they can all see me, and I speak.','lumen tempus pir'],
- ['I move among them and cool one temper at a time.','hydor gaea nox'],
- ['I walk the other way. Crowds end on their own.','non aer interitus'],
- ['I find out what is broken, and start fixing it.','est adamas kryos']]],
-['You learn that your family built its fortune on a crime.',[
- ['I gather every page of proof before I say a word.','kryos nox est'],
- ['I walk away from the name and the money.','aer non pir'],
- ['I give it all back, and let the name end with me.','interitus lumen hydor'],
- ['The debt is mine now, and I will pay it.','adamas gaea tempus']]],
-['What does a good fight look like?',[
- ['It is over in one blow.','tempus kryos est'],
- ['Everyone standing behind me goes home.','gaea adamas lumen'],
- ['Loud, close, and talked about for years.','pir aer non'],
- ['My enemy never learns that they lost.','nox hydor interitus']]],
+['An angry crowd is about to turn violent. What do you do?',[
+ ['Stand where everyone can see me and speak to them.','lumen tempus pir'],
+ ['Move through the crowd and calm people one by one.','hydor gaea nox'],
+ ['Walk away. This is not my fight.','non aer interitus'],
+ ['Find out what the problem is and start fixing it.','est adamas kryos']]],
+['You learn that your family got rich by committing a crime. What do you do?',[
+ ['Gather proof before I tell anyone.','kryos nox est'],
+ ['Leave the family and the money behind.','aer non pir'],
+ ['Give the money back and let the family name fade.','interitus lumen hydor'],
+ ['Take responsibility and spend my life making it right.','adamas gaea tempus']]],
+['What does winning a fight mean to you?',[
+ ['Ending it quickly, with one good strike.','tempus kryos est'],
+ ['Everyone on my side gets home safely.','gaea adamas lumen'],
+ ['Having a thrilling fight that people talk about for years.','pir aer non'],
+ ['Outsmarting my enemy so they never see it coming.','nox hydor interitus']]],
 // group 9
-['A child asks what lies past the edge of the map. What do you say?',[
- ['\u201cWhatever somebody did not want us to find.\u201d','nox kryos est'],
- ['\u201cSomething we will be ready for.\u201d','adamas tempus lumen'],
- ['\u201cMore people, and most of them would share their supper.\u201d','gaea hydor interitus'],
- ['\u201cI will tell you when I get back.\u201d','aer pir non']]],
-['Your plan has failed completely. What now?',[
- ['See where this takes us. There may be a better treasure this way.','hydor aer non'],
- ['Find the part that broke, and make a better one.','est gaea interitus'],
- ['Begin the second plan. I had it before the first.','kryos nox adamas'],
- ['Charge. I would rather fail at a run.','pir lumen tempus']]],
-['What do you hope to leave behind you?',[
- ['Nothing. A clean space where I used to be.','non aer nox'],
- ['Good soil. Something will grow there.','interitus gaea hydor'],
- ['A story that makes someone braver.','lumen pir est'],
- ['One day that mattered, and the fact that I was there.','tempus kryos adamas']]]];
+['A child asks you what lies beyond the edge of the map. What do you tell them?',[
+ ['\u201cSecrets that someone wanted to hide.\u201d','nox kryos est'],
+ ['\u201cDanger, perhaps. But we will be ready for it.\u201d','adamas tempus lumen'],
+ ['\u201cMore people, and most of them are kind.\u201d','gaea hydor interitus'],
+ ['\u201cI do not know yet. I will go and find out!\u201d','aer pir non']]],
+['Your plan has completely failed. What do you do next?',[
+ ['Go with it. We might discover something better.','hydor aer non'],
+ ['Work out what went wrong and make a better plan.','est gaea interitus'],
+ ['Switch to the backup plan I already made.','kryos nox adamas'],
+ ['Forget the plan and charge in.','pir lumen tempus']]],
+['What would you like to leave behind when you are gone?',[
+ ['Nothing. I do not need to leave a mark.','non aer nox'],
+ ['A better start for whoever comes after me.','interitus gaea hydor'],
+ ['A story that makes other people brave.','lumen pir est'],
+ ['One important moment when I made the difference.','tempus kryos adamas']]]];
 // The last three questions are drawn from whichever elements are still closest. Each has two versions.
 const F=[{k:4,p:3,v:[
-{q:'Four paths remain. Which promise would you make?',a:{adamas:'I will still be standing here when you come back.',kryos:'I will wait as long as it takes, and I will not forget.',lumen:'I will tell you the truth, even if you hate me for it.',tempus:'When the moment comes, I will not hesitate.',est:'I will leave everything I touch better made.',gaea:'No one under my roof will go hungry.',hydor:'I will find what lies past the Horizon, and share it with you.',interitus:'I will stay until the end, and a while after.',aer:'I will come back with stories.',nox:'Your secret will die with me.',pir:'I will burn for what I love.',non:'I will never ask you for anything.'}},
-{q:'Four paths remain. What do you carry into the dark?',a:{adamas:'A shield that has never been lowered.',kryos:'A key to a door I have not opened yet.',lumen:'A lantern, held high.',tempus:'A horn I will sound only once.',est:'A small box of good tools.',gaea:'Enough bread for everyone.',hydor:'A spyglass, and a question nobody has answered.',interitus:'A pressed flower from an old grave.',aer:'A map with nothing drawn on it.',nox:'A knife nobody knows about.',pir:'One torch, and no spare.',non:'My empty hands.'}}]},
+{q:'Which promise would you make to a friend?',a:{adamas:'I will always be here when you need me.',kryos:'I will be patient, and I will never forget what you did for me.',lumen:'I will always tell you the truth.',tempus:'I will act the moment you need me.',est:'I will help you build a better life.',gaea:'I will make sure you are safe and cared for.',hydor:'I will share every treasure and truth that I find with you.',interitus:'I will stay with you until the very end.',aer:'I will take you on an adventure.',nox:'I will keep your secrets.',pir:'I will fight for you with everything I have.',non:'I will never ask you for anything in return.'}},
+{q:'You are about to enter a dark cave. What do you bring?',a:{adamas:'A strong shield.',kryos:'Warm clothes, and enough supplies to wait out any trouble.',lumen:'A bright lantern to lead the way.',tempus:'A horn to signal at the right moment.',est:'A box of good tools.',gaea:'Food for everyone.',hydor:'A blank journal for whatever I discover.',interitus:'A keepsake from someone I have lost.',aer:'As little as possible, so that I can move fast.',nox:'A hidden knife.',pir:'A blazing torch, and plenty of nerve.',non:'Nothing at all.'}}]},
 {k:3,p:3,v:[
-{q:'Three paths remain. Which warning stings the most?',a:{adamas:'You will break before you bend.',kryos:'You were right, and it cost you everyone.',lumen:'You stopped listening when they started cheering.',tempus:'Not every quarrel needed you.',est:'It was good enough years ago.',gaea:'You held them so tightly they could not grow.',hydor:'You kept searching, and never said what for.',interitus:'You let go of something you could have saved.',aer:'You left before it could matter.',nox:'No one ever really knew you.',pir:'You burned the bridge with us still on it.',non:'You could have cared. You chose not to.'}},
-{q:'Three paths remain. What do they whisper about you?',a:{adamas:'\u201cNothing moves that one.\u201d',kryos:'\u201cThat one forgets nothing.\u201d',lumen:'\u201cYou could follow that one anywhere.\u201d',tempus:'\u201cWatch closely. You will only see it once.\u201d',est:'\u201cGive that one a week and a hammer.\u201d',gaea:'\u201cGo there, if you have nowhere else.\u201d',hydor:'\u201cThey are searching for something. They asked if I had seen it.\u201d',interitus:'\u201cThey stayed when everyone else had gone.\u201d',aer:'\u201cThey were here yesterday.\u201d',nox:'\u201cI doubt that is their real name.\u201d',pir:'\u201cYou will hear them before you see them.\u201d',non:'\u201cI do not think they want anything.\u201d'}}]},
+{q:'Which criticism would hurt you the most?',a:{adamas:'\u201cYou are too stubborn to change.\u201d',kryos:'\u201cYou are cold, and you push people away.\u201d',lumen:'\u201cYou care too much about being admired.\u201d',tempus:'\u201cYou always have to be in control.\u201d',est:'\u201cNothing is ever good enough for you.\u201d',gaea:'\u201cYou smother the people you love.\u201d',hydor:'\u201cYou are always searching, and you can never decide.\u201d',interitus:'\u201cYou give up on things too easily.\u201d',aer:'\u201cYou always leave when things get hard.\u201d',nox:'\u201cNobody knows who you really are.\u201d',pir:'\u201cYou hurt people when you lose your temper.\u201d',non:'\u201cYou do not care about anything.\u201d'}},
+{q:'What would you most like to overhear people saying about you?',a:{adamas:'\u201cYou can always count on them.\u201d',kryos:'\u201cThey never lose their cool.\u201d',lumen:'\u201cThey do the right thing, even when it is hard.\u201d',tempus:'\u201cThey know exactly when to act.\u201d',est:'\u201cThey can make or fix anything.\u201d',gaea:'\u201cThey make everyone feel at home.\u201d',hydor:'\u201cThey are always discovering something new.\u201d',interitus:'\u201cThey helped me move on.\u201d',aer:'\u201cThey are the freest person I know.\u201d',nox:'\u201cThey are always one step ahead.\u201d',pir:'\u201cThey are not afraid of anything.\u201d',non:'\u201cNothing ever gets to them.\u201d'}}]},
 {k:2,p:4,v:[
-{q:'Two cards are left on the table. Which do you turn over?',a:{adamas:'A tower in a flood, not one stone moved.',kryos:'A frozen lake, with something moving far below.',lumen:'A sunrise over an army that has stopped to look.',tempus:'A single bolt of lightning, striking exactly one tree.',est:'A workbench at midnight, the tools still warm.',gaea:'An old tree with a whole village asleep beneath it.',hydor:'A lone ship, sailing for a light that is on no chart.',interitus:'A fallen oak, covered in new growth.',aer:'An open door still swinging, the room already empty.',nox:'A mask on a table, beside a second mask.',pir:'A dancer in a burning hall, laughing.',non:'A night sky with one patch where the stars are missing.'}},
-{q:'Two roads are left. Which one calls you?',a:{adamas:'A road of fitted stone, a thousand years old.',kryos:'A pass under fresh snow, without a footprint.',lumen:'A high road along the ridge, seen for miles.',tempus:'A straight road beneath a gathering storm.',est:'A road half built, with the stones stacked ready.',gaea:'A lane between orchards, and smoke from a chimney.',hydor:'A river path, running down to the sea and the Horizon beyond it.',interitus:'A track through an old burial field, thick with flowers.',aer:'A cliff path with the wind behind you.',nox:'An alley that is on no map.',pir:'A road lit by bonfires, with drums at the far end.',non:'A road across an empty plain, toward no lights at all.'}}]}];
+{q:'You can hang one painting in your room. Which do you choose?',a:{adamas:'A stone tower standing strong in a flood.',kryos:'A still, frozen lake under a winter sky.',lumen:'A sunrise breaking over a great city.',tempus:'A bolt of lightning striking a mountain.',est:'A busy workshop full of half-finished inventions.',gaea:'A village sheltered under a giant tree.',hydor:'A ship sailing toward the Horizon.',interitus:'A fallen tree with new plants growing from it.',aer:'A bird flying high above the clouds.',nox:'A masked figure in the moonlight.',pir:'Dancers around a roaring bonfire.',non:'An empty night sky.'}},
+{q:'Two roads lead out of town. Which one do you take?',a:{adamas:'An old stone road that has lasted a thousand years.',kryos:'A quiet mountain pass covered in snow.',lumen:'A sunny road along the hilltops, where everyone can see me.',tempus:'A straight, fast road with a storm coming.',est:'An unfinished road that I could help build.',gaea:'A country lane past farms and friendly houses.',hydor:'A river road that leads to the sea and the Horizon beyond.',interitus:'A path through an old graveyard full of wildflowers.',aer:'A windy cliff path with a view of everything.',nox:'A hidden path that is not on any map.',pir:'A road lit by bonfires, leading to a festival.',non:'An empty road with nobody else on it.'}}]}];
 const N=12, MAX=28, G=Q.length/3;
 const PLAIN={q:[0,1,2,3,4,5,6,7,8],f:[0,0,0],p:Array(9).fill('0123')};
 
@@ -372,7 +384,7 @@ function ask(){
   $('count').textContent=`Question ${at+1} of ${N}`; $('stage').textContent=fin?'Narrowing your element':'Finding your leanings';
   $('bar').setAttribute('aria-valuenow',at); $('bar').firstElementChild.style.clipPath=`inset(0 ${100-at/N*100}% 0 0)`;
   $('opts').innerHTML=o.map(([v,x])=>`<label class="opt"><input type="radio" name="a" id="a${v}" value="${v}"${ans[at]===v?' checked':''}><span>${esc(x)}</span></label>`).join('');
-  $('note').value=notes[at]||''; $('own').open=!!notes[at]; $('need').textContent=''; dis();
+  $('note').value=notes[at]||''; $('need').textContent=''; dis();
   $('next').textContent=at==N-1?'See my affinity':'Continue';
   if(at>2)tint(t.order); show('quiz'); save();
 }
@@ -417,13 +429,97 @@ function result(){
   $('words').hidden=!w.length; $('words').querySelector('dl').innerHTML=w.map(i=>`<dt>${esc(title(i))}</dt><dd>${esc(notes[i].trim())}</dd>`).join('');
   $('all').innerHTML=[...K.map(x=>[`${E[x].n}, ${E[x].t}`,E[x].r,`${E[x].side>0?'Order':'Chaos'}. Element of ${E[x].m}. ${E[x].tr}.`]),[...RARE.aether,'The ultimate Order. Pure magic. Ask your DM.'],[...RARE.malicor,'The ultimate Chaos. Pure destruction. Ask your DM.']].map(x=>`<article><h3>${x[0]}</h3><p class="small">${x[2]}</p><p>${x[1]}</p></article>`).join('');
   $('said').textContent='';
-  $('copy').onclick=async()=>{
+  last={r,k,e,subs,pc,near,rare,who,w};
+  $('copytxt').onclick=async()=>{
     const txt=[`${who?who+': ':''}${e.n}, ${e.t} (${pc(k)}%)`,e.tr,'',e.r,'',`Close to: ${subs.map(x=>`${E[x].n} (${pc(x)}%)`).join(', ')}`,`Pull: ${near}% Order, ${100-near}% Chaos`,...(rare?[`Rare card: ${RARE[rare][0]} (ask your DM)`]:[]),...(w.length?['','In my own words:',...w.map(i=>`${title(i)}\n${notes[i].trim()}`)]:[])].join('\n');
-    try{await navigator.clipboard.writeText(txt);$('said').textContent='Copied. Paste it into a message to your DM.'}
+    try{await navigator.clipboard.writeText(txt);$('said').textContent='Text copied. Paste it into a message to your DM.'}
     catch{$('said').textContent='Your browser blocked copying. Select the text on this page, or take a screenshot.'}
   };
   show('res'); save();
 }
+// Draws the whole reading as one picture. Runs twice: once to find the height, once to paint.
+const pic=new Image(); pic.src='diagram.webp';
+const HEAD='"Goudy Bookletter 1911","Goudy Old Style",Georgia,serif', BODY='"Alegreya Sans",Candara,"Segoe UI",sans-serif';
+function paint(x,H){
+  const {r,k,e,subs,pc,near,rare,who,w}=last, W=1200, L=64, INK='#f0ece4', SOFT='#c0bac2';
+  const text=(s,X,y,wd,font,lh,col=INK)=>{x.font=font;x.fillStyle=col;x.textBaseline='alphabetic';
+    for(const para of String(s).split('\n')){let line='';
+      for(let word of para.split(' ')){
+        while(x.measureText(word).width>wd){let n=word.length;while(n>1&&x.measureText(word.slice(0,n)).width>wd)n--;if(line){x.fillText(line,X,y+lh*.75);y+=lh;line=''}x.fillText(word.slice(0,n),X,y+lh*.75);y+=lh;word=word.slice(n)}
+        const t=line?line+' '+word:word; if(x.measureText(t).width>wd){x.fillText(line,X,y+lh*.75);y+=lh;line=word}else line=t}
+      x.fillText(line,X,y+lh*.75);y+=lh}
+    return y};
+  const box=(X,y,wd,h,rad,fill,stroke)=>{x.beginPath();x.roundRect?x.roundRect(X,y,wd,h,rad):x.rect(X,y,wd,h);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=2;x.stroke()}};
+  x.fillStyle='#212024';x.fillRect(0,0,W,H);
+  for(const [X,y,c] of[[80,40,e.g],[1130,620,E[subs[0]].g]]){const g=x.createRadialGradient(X,y,0,X,y,760);g.addColorStop(0,c+'48');g.addColorStop(1,c+'00');x.fillStyle=g;x.fillRect(0,0,W,H)}
+  for(let i=0;i<46;i++){const X=(i*397+61)%W,y=(i*211+37)%760,R=1.5+i%3;if(y>50&&X>40&&X<1160)continue;x.fillStyle=E[K[i%12]].g;x.globalAlpha=.1;x.beginPath();x.arc(X,y,R*3.2,0,7);x.fill();x.globalAlpha=.45;x.beginPath();x.arc(X,y,R,0,7);x.fill()}
+  x.globalAlpha=1;
+  // Reading on the left, diagram on the right
+  let y=text(who?`The Aether that answers ${who}`:'The Aether that answers you',L,72,480,`24px ${BODY}`,34);
+  y=text(`${e.n}, ${e.t}`,L,y+10,480,`64px ${HEAD}`,70);
+  y=text(e.tr,L,y+12,480,`700 25px ${BODY}`,34,e.g);
+  y=text(e.r,L,y+14,480,`25px ${BODY}`,37);
+  const DW=570,DX=W-L+8-DW,DY=84,s=DW/1438, poly=p=>p.split(' ').forEach((q,i)=>{const[a,b]=q.split(',');i?x.lineTo(a,b):x.moveTo(a,b);if(i==p.split(' ').length-1)x.closePath()});
+  const one=p=>{x.beginPath();poly(p)}, inner='750,583 983,583 1097,783 979,984 751,984 636,783';
+  x.save();x.translate(DX,DY);x.scale(s,s);x.translate(-146,-158);x.lineJoin='round';x.lineCap='round';
+  x.drawImage(pic,0,0,1748,1564);
+  x.beginPath();poly('515,180 1212,180 1562,783 1216,1386 514,1386 172,783');[k,...subs].forEach(q=>poly(E[q].area));poly(inner);x.fillStyle='rgba(23,22,26,.5)';x.fill('evenodd');
+  one(inner);x.fillStyle='rgba(23,22,26,.35)';x.fill();
+  const stroke=(c,wd,d=[])=>{x.strokeStyle=c;x.lineWidth=wd;x.setLineDash(d);x.stroke();x.setLineDash([])};
+  subs.forEach(q=>{one(E[q].area);stroke(E[q].g,9,[22,16])});
+  one(e.area);stroke(e.g,24);stroke('#fff6e2',11);
+  const P=e.at,C=[866,846-near/100*128], line=(a,b,wd,d)=>{x.beginPath();x.moveTo(...a);x.lineTo(...b);stroke('rgba(23,22,26,.5)',wd+7,d);stroke('#fff6e2',wd,d)};
+  line(C,P,9);subs.forEach(q=>line(P,E[q].at,6,[4,18]));
+  const dot=([a,b],R,c)=>{x.beginPath();x.arc(a,b,R+7,0,7);x.fillStyle='#17161a';x.fill();x.beginPath();x.arc(a,b,R,0,7);x.fillStyle=c;x.fill();stroke('#fff6e2',7)};
+  dot(C,15,'#fff6e2');subs.forEach(q=>dot(E[q].at,9+pc(q)*.35,E[q].g));dot(P,16+pc(k)*.35,e.g);x.restore();
+  const dy=text($('cap').textContent,DX+8,DY+DW*1250/1438+18,DW-16,`20px ${BODY}`,28,SOFT);
+  y=Math.max(y,dy)+52;
+  // Lower panel
+  x.fillStyle='rgba(41,40,46,.88)';x.fillRect(0,y,W,H-y);x.fillStyle='#45424d';x.fillRect(0,y,W,2);
+  const top=y+=48, CW=504, RX=632;
+  y=text('Elements close to you',L,y,CW,`38px ${HEAD}`,46)+10;
+  for(const q of subs){y=text(`${E[q].n}, ${E[q].t}`,L,y+6,CW,`28px ${HEAD}`,36,E[q].g);y=text(E[q].sub,L,y,CW,`23px ${BODY}`,32);y=text(`${E[q].tr}. Element of ${E[q].m}.`,L,y,CW,`20px ${BODY}`,28,SOFT)+10}
+  let z=text('Your pull between Order and Chaos',RX,top,CW,`38px ${HEAD}`,46)+24;
+  const g=x.createLinearGradient(RX,0,RX+CW,0);[[0,'#a8e4e8'],[.45,'#a793d3'],[.75,'#7a3346'],[1,'#121014']].forEach(q=>g.addColorStop(...q));box(RX,z,CW,20,10,g,'#625e6b');
+  const mx=RX+18+(CW-36)*(100-near)/100;x.beginPath();x.arc(mx,z+10,17,0,7);x.fillStyle='#fff6e2';x.fill();x.strokeStyle='#34323a';x.lineWidth=6;x.stroke();
+  z+=36;text('Aether, Order',RX,z,CW,`700 22px ${BODY}`,32);x.textAlign='right';text('Malicor, Chaos',RX+CW,z,CW,`700 22px ${BODY}`,32);x.textAlign='left';
+  z=text($('pulltxt').textContent,RX,z+42,CW,`23px ${BODY}`,32);
+  y=Math.max(y,z)+36;
+  if(rare){const inside=Y=>{Y=text('A rare card has turned over beside yours',L+30,Y+24,W-2*L-60,`700 22px ${BODY}`,32);Y=text(RARE[rare][0],L+30,Y+4,W-2*L-60,`38px ${HEAD}`,48);Y=text(RARE[rare][1],L+30,Y+4,W-2*L-60,`23px ${BODY}`,33);return text('Ask your DM before you claim this one.',L+30,Y+6,W-2*L-60,`700 22px ${BODY}`,32)+22};
+    const h=(()=>{x.globalAlpha=0;const b=inside(y);x.globalAlpha=1;return b-y})();box(L,y,W-2*L,h,14,'#2c2b31',E[subs[0]].g);y=inside(y)+40}
+  y=text('All twelve affinities',L,y,W-2*L,`38px ${HEAD}`,46)+16;
+  r.order.forEach((q,i)=>{const X=i%2?RX:L,Y=y+(i>>1)*42,b=q==k||subs.includes(q)?'700 ':'';text(E[q].n,X,Y,120,`${b}23px ${BODY}`,32);box(X+124,Y+8,300,18,9,'#403e47');if(pc(q))box(X+124,Y+8,Math.max(18,pc(q)*3),18,9,E[q].g);x.textAlign='right';text(pc(q)+'%',X+CW,Y,90,`${b}23px ${BODY}`,32);x.textAlign='left'});
+  y+=6*42+30;
+  if(w.length){y=text('In your own words',L,y+8,W-2*L,`38px ${HEAD}`,46)+8;for(const i of w){y=text(title(i),L,y+8,W-2*L,`700 23px ${BODY}`,32);y=text(notes[i].trim(),L,y,W-2*L,`23px ${BODY}`,32)+8}y+=22}
+  x.fillStyle='#45424d';x.fillRect(L,y,W-2*L,2);
+  return text('Find your own: pauldepew.github.io/Aether-Affinity',L,y+20,W-2*L,`21px ${BODY}`,30,SOFT)+34;
+}
+async function picture(){
+  await Promise.all([pic.decode().catch(()=>{}),...[`64px ${HEAD}`,`25px ${BODY}`,`700 25px ${BODY}`].map(f=>document.fonts?.load(f).catch(()=>{}))]);
+  const c=document.createElement('canvas'),x=c.getContext('2d'); c.width=c.height=1;
+  const H=Math.ceil(paint(x,4000)), z=Math.min(2,Math.sqrt(15e6/(1200*H)));
+  c.width=1200*z;c.height=H*z;x.scale(z,z);paint(x,H);
+  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('no image')),'image/png'));
+}
+let last=null, file=null, url='';
+async function copyImage(){
+  const say=t=>$('shot').textContent=t; say('Making your image\u2026'); $('saveimg').hidden=$('shareimg').hidden=true; $('prev').hidden=true;
+  $('dlg').open||$('dlg').showModal();
+  const job=picture(); let put=null;
+  // The clipboard must be asked during the click, so it is given the image as a promise.
+  try{put=navigator.clipboard.write([new ClipboardItem({'image/png':job})]).then(()=>true,()=>false)}catch{}
+  let b; try{b=await job}catch{say('This browser could not make the image. Use \u201cCopy as text\u201d instead.');return}
+  file=new File([b],`aether-affinity-${last.k}.png`,{type:'image/png'}); URL.revokeObjectURL(url); url=URL.createObjectURL(b);
+  const p=$('prev'); p.src=url; p.alt=`Your full reading as an image: ${last.e.n}, ${last.e.t}.`; p.hidden=false;
+  $('saveimg').href=url; $('saveimg').download=file.name; $('saveimg').hidden=false;
+  try{$('shareimg').hidden=!navigator.canShare?.({files:[file]})}catch{}
+  const ok=put&&await Promise.race([put,new Promise(r=>setTimeout(r,4000,false))]);
+  say(ok?'Copied. Paste it into a chat or message, or save it below.':'Your browser did not allow copying. Save the image below, or press and hold it (right-click on a computer) to copy or save.');
+}
+$('copy').onclick=$('copy2').onclick=copyImage;
+$('shareimg').onclick=()=>navigator.share({files:[file]}).catch(()=>{});
+$('closedlg').onclick=()=>$('dlg').close();
+$('dlg').onclick=x=>{if(x.target==$('dlg'))$('dlg').close()};
 function go(){at<0?show('intro'):at>=N?result():ask()}
 $('wheel').innerHTML=IMG+['lumen','nox','hydor','adamas','aer','tempus','est','non','gaea','interitus','pir','kryos'].map((k,i)=>`<polygon points="${E[k].area}" fill="${E[k].g}" stroke="#fff6e2" stroke-width="6" stroke-linejoin="round" style="animation-delay:${i}s"/>`).join('');
 $('start').onclick=()=>{name=$('who').value;if(!ans.length)set=deal();at=0;go()};
