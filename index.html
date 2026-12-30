@@ -153,6 +153,7 @@ a.near{color:inherit;text-decoration:none;display:grid;gap:6px;background:var(--
   </div></div>
   <div class="band panel"><div class="in">
     <div id="powers"><h2>What your affinity gives you</h2><div class="cards" id="cards"></div><p class="small">Ask your DM to add these to your character.</p></div>
+    <div class="gap"><h2>The Dragon Sage who sang it</h2><p>Twelve dragons once walked the world in human form, and each commanded one element through a song. This one was yours.</p><div id="sage"></div></div>
     <div class="two gap">
       <div><h2>Elements close to you</h2><div class="sec" id="subs"></div></div>
       <div><h2>Your pull between Order and Chaos</h2>
@@ -548,6 +549,7 @@ function result(){
   $('cap').textContent=`The solid outline marks ${e.n}, your element. Dashed outlines mark ${E[subs[0]].n} and ${E[subs[1]].n}, and larger circles mean a stronger affinity. The small center point sits nearer Aether or Malicor depending on your pull.`;
   const ab=AB[k];
   $('cards').innerHTML=`<div><b>Always available</b><h3>${ab.always[0]}</h3><p>${ab.always[1]}. ${ab.always[2]}</p></div><div><b>Once per Long Rest</b><h3>${ab.perk[0]}</h3><p>${ab.perk[1]}</p></div>`;
+  $('sage').innerHTML=journey.sage(k);
   $('subs').innerHTML=subs.map(x=>`<a class="near" href="${journey.at('aether',x)}"><h3 style="color:${E[x].g}">${E[x].n}, ${E[x].t}</h3><p>${E[x].sub}</p><p class="small">${E[x].tr}. Element of ${E[x].m}.</p><p class="go">Read about ${E[x].n}</p></a>`).join('');
   $('pull').innerHTML=`<i style="left:${100-near}%"></i>`; $('pull').setAttribute('aria-label',`${near} percent toward Aether, ${100-near} percent toward Malicor`);
   const lean=near>=75?'You stand close to Aether. Structure, duty and purpose come naturally to you.':near>=56?'You lean toward Aether. You trust order, but you leave room for surprise.':near>=45?'You stand between the two. You can keep a rule or break one, and you know the cost of both.':near>=26?'You lean toward Malicor. You trust change and instinct more than rules.':'You stand close to Malicor. Freedom matters more to you than safety, and the dark has noticed.';
